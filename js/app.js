@@ -6,6 +6,8 @@
     const TB = window.TaskBank;
     const $ = (id) => document.getElementById(id);
     const STORE_KEY = 'ableitungs-trainer-v2';
+    // Unveränderte Formelübersicht (vor dem Setzen durch MathJax) für Druck und LaTeX-Export
+    const FORMULA_SOURCE = document.getElementById('formulaBody').innerHTML;
 
     // ---------- Speicher ----------
     const defaultState = () => ({
@@ -499,6 +501,7 @@
             html += '</div>';
         }
         const area = $('printArea');
+        area.classList.remove('formulas');
         closeModal('worksheetModal');
         setMath(area, html).then(() => window.print());
     }
@@ -508,7 +511,7 @@
             .replace(/<[^>]+>/g, ' ')
             .replace(/\\\(/g, '$').replace(/\\\)/g, '$')
             .replace(/→/g, '$\\rightarrow$').replace(/≈/g, '$\\approx$').replace(/[−–]/g, '-').replace(/′/g, "'")
-            .replace(/ε/g, '$\\varepsilon$').replace(/%/g, '\\%').replace(/&amp;/g, '\\&')
+            .replace(/ε/g, '$\\varepsilon$').replace(/²/g, '$^2$').replace(/·/g, '$\\cdot$').replace(/%/g, '\\%').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '\\&')
             .replace(/[„“]/g, '"').replace(/ +/g, ' ').trim();
     }
 
@@ -549,6 +552,73 @@
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
         closeModal('worksheetModal');
+    }
+
+    // ---------- Formelübersicht exportieren ----------
+    function printFormulas() {
+        const area = $('printArea');
+        area.classList.add('formulas');
+        const date = new Date().toLocaleDateString('de-DE');
+        closeModal('formulaModal');
+        setMath(area, `<h1>Ableitungs-Trainer – Formelübersicht</h1><p class="ws-meta">Stand ${date}</p>` + FORMULA_SOURCE).then(() => {
+            window.print();
+            area.classList.remove('formulas');
+        });
+    }
+
+    function formulasToLatex() {
+        const doc = new DOMParser().parseFromString('<div>' + FORMULA_SOURCE + '</div>', 'text/html');
+        const text = (el) => (el ? toLatexText(el.innerHTML) : '');
+        let body = '';
+        for (const node of doc.body.firstChild.children) {
+            if (node.tagName === 'H4') {
+                body += `\n\\section*{${text(node)}}\n`;
+            } else if (node.classList.contains('formula-list')) {
+                for (const item of node.querySelectorAll('.formula-item')) {
+                    body += `\n\\subsection*{${text(item.querySelector('.formula-title'))}}\n`;
+                    const main = item.querySelector('.formula-main');
+                    if (main) body += main.textContent.trim() + '\n';
+                    const desc = item.querySelector('.formula-description');
+                    if (desc) body += text(desc) + '\n';
+                }
+            } else if (node.classList.contains('formula-table')) {
+                const cells = [...node.children].map(c => text(c));
+                body += '\n\\begin{center}\n\\renewcommand{\\arraystretch}{1.6}\n\\begin{tabular}{c|c}\n';
+                for (let i = 0; i < cells.length; i += 2) {
+                    body += `${cells[i]} & ${cells[i + 1]} \\\\\n` + (i === 0 ? '\\hline\n' : '');
+                }
+                body += '\\end{tabular}\n\\end{center}\n';
+            }
+        }
+        return String.raw`\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage[a4paper,margin=20mm]{geometry}
+\usepackage{parskip}
+\setcounter{secnumdepth}{0}
+\title{Ableitungs-Trainer -- Formel\"ubersicht}
+\author{}
+\date{` + new Date().toLocaleDateString('de-DE') + String.raw`}
+\begin{document}
+\maketitle
+` + body + '\n\\end{document}\n';
+    }
+
+    function downloadFormulasLatex() {
+        downloadText(formulasToLatex(), `formeluebersicht-${new Date().toISOString().slice(0, 10)}.tex`);
+    }
+
+    function downloadText(content, filename) {
+        const blob = new Blob([content], { type: 'application/x-tex' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
 
     // ---------- Farbschema ----------
@@ -607,6 +677,8 @@
         $('worksheetBtn').addEventListener('click', () => openModal('worksheetModal'));
         $('wsPrint').addEventListener('click', printWorksheet);
         $('wsLatex').addEventListener('click', downloadLatex);
+        $('formulaPrint').addEventListener('click', printFormulas);
+        $('formulaLatex').addEventListener('click', downloadFormulasLatex);
 
         document.querySelectorAll('.modal').forEach(m => {
             m.addEventListener('click', (e) => {
