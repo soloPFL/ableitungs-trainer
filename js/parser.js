@@ -27,6 +27,7 @@
         // LaTeX-Schreibweisen
         for (let i = 0; i < 6; i++) {
             s = s.replace(/\\[dt]?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '(($1)/($2))');
+            s = s.replace(/\\sqrt\s*\[([^\]]*)\]\s*\{([^{}]*)\}/g, '((($2))^(1/($1)))');
             s = s.replace(/\\sqrt\s*\{([^{}]*)\}/g, 'sqrt($1)');
             s = s.replace(/\^\s*\{([^{}]*)\}/g, '^($1)');
         }

@@ -33,6 +33,12 @@ node tests/run.js
 
 Prüft den Parser und erzeugt von jedem Aufgabentyp 300 Aufgaben: Die Musterlösung muss als richtig erkannt werden, typische Fehler dürfen nicht mit der Lösung übereinstimmen.
 
+```bash
+node tests/mathcheck.js
+```
+
+Rechnet die Mathematik unabhängig nach: Die angezeigte Funktion wird numerisch abgeleitet und mit der Musterlösung verglichen; Extremstellen, Cournot-Punkt, Betriebsoptimum/-minimum und Elastizitäten werden per Suche bzw. Formel kontrolliert.
+
 ## Neue Aufgabentypen
 
 In `js/tasks.js` mit `gen(id, thema, stufen, () => ({ ... }))` registrieren. Die Antwort wird als Ausdruck (`answer: { kind: 'expr', expr: '6*x^2' }`) oder als Zahl(en) (`answer: { kind: 'num', values: [3], tol: 1e-6 }`) angegeben. Danach `node tests/run.js` ausführen.
