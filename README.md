@@ -45,4 +45,11 @@ In `js/tasks.js` mit `gen(id, thema, stufen, () => ({ ... }))` registrieren. Die
 
 ## Lizenz
 
-CC0 1.0 – siehe `LICENSE`.
+© 2026 soloPFL. Der Ableitungs-Trainer (Quellcode, Aufgaben, Texte und Grafiken) steht unter der Lizenz
+[Creative Commons Namensnennung – Nicht kommerziell 4.0 International (CC BY-NC 4.0)](https://creativecommons.org/licenses/by-nc/4.0/deed.de), siehe [`LICENSE`](LICENSE).
+
+Das heißt: Du darfst die App und ihre Inhalte teilen und bearbeiten, solange du soloPFL als Urheber nennst, einen Link zur Lizenz angibst, Änderungen kenntlich machst und alles **nicht kommerziell** nutzt.
+
+Eingebundene Bibliotheken Dritter (MathJax, Apache License 2.0) behalten ihre eigenen Lizenzen.
+
+Versionen bis einschließlich Commit `5f49564` (28.11.2026) wurden unter CC0 1.0 veröffentlicht und bleiben unter dieser Lizenz.

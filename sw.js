@@ -1,5 +1,5 @@
 /* Service Worker: macht den Trainer offline nutzbar */
-const VERSION = 'v2.1.1';
+const VERSION = 'v2.1.2';
 const CACHE = 'ableitungs-trainer-' + VERSION;
 const CORE = [
     './',

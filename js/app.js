@@ -526,7 +526,7 @@
         const mode = $('wsSolutions').value;
         const date = new Date().toLocaleDateString('de-DE');
         const solution = (t) => solutionSteps(t).map(s => `<div>${s}</div>`).join('') + `<div>\\[${t.answerTex}\\]</div>`;
-        let html = `<h1>Ableitungs-Trainer – Arbeitsblatt</h1><p class="ws-meta">${esc(selectionName())} · ${date}</p>`;
+        let html = `<h1>Ableitungs-Trainer – Arbeitsblatt</h1><p class="ws-meta">${esc(selectionName())} · ${date} · © soloPFL, CC BY-NC 4.0</p>`;
         tasks.forEach((t, i) => {
             html += `<div class="ws-task"><h2>Aufgabe ${i + 1}</h2><div>${t.prompt}</div><div>\\[${t.display}\\]</div>`;
             if (mode === 'inline') html += `<div class="ws-solution"><strong>Lösung:</strong>${solution(t)}</div>`;
@@ -566,7 +566,7 @@
 \usepackage{parskip}
 \title{Ableitungs-Trainer -- Arbeitsblatt}
 \author{}
-\date{` + selectionName().replace(/&/g, '\\&') + ' \\quad ' + date + String.raw`}
+\date{` + selectionName().replace(/&/g, '\\&') + ' \\quad ' + date + ' \\\\ \\small \\copyright{} soloPFL, CC BY-NC 4.0' + String.raw`}
 \begin{document}
 \maketitle
 `;
@@ -598,7 +598,7 @@
         area.classList.add('formulas');
         const date = new Date().toLocaleDateString('de-DE');
         closeModal('formulaModal');
-        setMath(area, `<h1>Ableitungs-Trainer – Formelübersicht</h1><p class="ws-meta">Stand ${date}</p>` + FORMULA_SOURCE).then(() => {
+        setMath(area, `<h1>Ableitungs-Trainer – Formelübersicht</h1><p class="ws-meta">Stand ${date} · © soloPFL, CC BY-NC 4.0</p>` + FORMULA_SOURCE).then(() => {
             window.print();
             area.classList.remove('formulas');
         });
@@ -638,7 +638,7 @@
 \setcounter{secnumdepth}{0}
 \title{Ableitungs-Trainer -- Formel\"ubersicht}
 \author{}
-\date{` + new Date().toLocaleDateString('de-DE') + String.raw`}
+\date{` + new Date().toLocaleDateString('de-DE') + ' \\\\ \\small \\copyright{} soloPFL, CC BY-NC 4.0' + String.raw`}
 \begin{document}
 \maketitle
 ` + body + '\n\\end{document}\n';
