@@ -145,7 +145,11 @@
                 <h3 id="formulaTitle">📚 Formelübersicht</h3>
                 <button class="close-btn" type="button" data-close aria-label="Schließen">×</button>
             </div>
-            <div class="modal-body">
+            <div class="export-bar">
+                <button class="ghost-btn" type="button" id="formulaPrint">🖨️ Drucken / PDF</button>
+                <button class="ghost-btn" type="button" id="formulaLatex">📄 LaTeX (.tex)</button>
+            </div>
+            <div class="modal-body" id="formulaBody">
                 <h4>Grundlegende Ableitungsregeln</h4>
                 <div class="formula-list">
                     <div class="formula-item"><div class="formula-title">Potenzregel</div><div class="formula-main">\[\left(x^n\right)' = n \cdot x^{n-1}\]</div><div class="formula-description">Für alle reellen Exponenten n, also auch \(\sqrt{x} = x^{\frac12}\) und \(\frac1x = x^{-1}\)</div></div>
