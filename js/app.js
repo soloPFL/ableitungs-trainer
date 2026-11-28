@@ -62,6 +62,44 @@
         return typeset(el);
     }
 
+
+    // ---------- Formeln für schmale Bildschirme umbrechen ----------
+    const narrow = () => window.matchMedia('(max-width: 700px)').matches;
+
+    // Teilt eine Formel auf oberster Ebene (nicht in Klammern) vor bestimmten Trennstellen
+    function splitTopLevel(tex) {
+        const parts = [];
+        let depth = 0, start = 0, eqCount = 0;
+        for (let i = 0; i < tex.length; i++) {
+            const c = tex[i];
+            if (c === '{') depth++;
+            else if (c === '}') depth--;
+            if (depth !== 0) continue;
+            const rest = tex.slice(i);
+            let cut = null, skip = 0;
+            if (rest.startsWith(', \\qquad ')) { cut = i; skip = 9; }
+            else if (rest.startsWith(', \\quad ')) { cut = i; skip = 8; }
+            else if (rest.startsWith(' \;\\Rightarrow\; ') || rest.startsWith(' \;\\Leftrightarrow\; ')) { cut = i; skip = 1; }
+            else if (rest.startsWith(' = ') && ++eqCount >= 2) { cut = i; skip = 1; }
+            if (cut !== null) { parts.push(tex.slice(start, cut)); start = cut + skip; i = start - 1; }
+        }
+        parts.push(tex.slice(start));
+        return parts.map(p => p.trim()).filter(Boolean);
+    }
+
+    function fitTex(tex) {
+        if (!narrow() || tex.includes('\\begin{') || tex.length < 38) return tex;
+        let parts = splitTopLevel(tex);
+        if (parts.length === 1 && tex.length > 55) {
+            // Lange einzelne Gleichung: linke Seite in eine eigene Zeile
+            const i = tex.indexOf(' = ');
+            if (i > 0 && i < 20) parts = [tex.slice(0, i) + ' =', tex.slice(i + 3)];
+        }
+        return parts.length > 1 ? '\\begin{gathered}' + parts.join(' \\\\ ') + '\\end{gathered}' : tex;
+    }
+
+    const fitBlocks = (html) => html.replace(/\\\[([\s\S]*?)\\\]/g, (m, tex) => '\\[' + fitTex(tex) + '\\]');
+
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
     // ---------- Auswahl ----------
@@ -97,7 +135,7 @@
 
         $('topicBadge').textContent = TB.TOPICS[task.topic];
         setMath($('taskPrompt'), task.prompt);
-        setMath($('functionDisplay'), '\\[' + task.display + '\\]');
+        setMath($('functionDisplay'), '\\[' + fitTex(task.display) + '\\]');
         $('functionDisplay').classList.remove('fade-in');
         void $('functionDisplay').offsetWidth;
         $('functionDisplay').classList.add('fade-in');
@@ -271,8 +309,8 @@
             state.attempted = true;
         }
         state.revealed = true;
-        const html = solutionSteps(task).map(s => `<div class="solution-step">${s}</div>`).join('') +
-            `<div class="solution-final">${'\\[' + task.answerTex + '\\]'}</div>`;
+        const html = solutionSteps(task).map(s => `<div class="solution-step">${fitBlocks(s)}</div>`).join('') +
+            `<div class="solution-final">${'\\[' + fitTex(task.answerTex) + '\\]'}</div>`;
         setMath($('solutionContent'), html);
         show('solutionContainer');
         $('tipBtn').disabled = true;
@@ -374,9 +412,9 @@
             return `<div class="result-item ${a.correct ? 'ok' : 'err'}">
                 <div class="ri-head"><span>${i + 1}. ${esc(TB.TOPICS[task.topic])}</span><span>${a.correct ? '✅' : '❌'}</span></div>
                 <div class="ri-row">${task.prompt}</div>
-                <div class="ri-row">\\[${task.display}\\]</div>
+                <div class="ri-row">\\[${fitTex(task.display)}\\]</div>
                 <div class="ri-row">Deine Antwort: <code>${a.answer ? esc(a.answer) : '– übersprungen –'}</code></div>
-                ${a.correct ? '' : `<div class="ri-row">Richtig: \\(${task.answerTex}\\)</div>`}
+                ${a.correct ? '' : `<div class="ri-row">Richtig: \\[${fitTex(task.answerTex)}\\]</div>`}
             </div>`;
         }).join('');
         const body = `<div class="grade"><div class="grade-value">${n} / ${TEST_LEN}</div>

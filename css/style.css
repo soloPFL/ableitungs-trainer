@@ -618,7 +618,10 @@ kbd {
     .difficulty-selector { gap: 6px; }
     .difficulty-btn { padding: 7px 12px; font-size: 0.9em; }
     .task-container { padding: 16px 14px; }
-    .function-display { font-size: 1.2em; padding: 10px 6px; }
+    .function-display { font-size: 1.08em; padding: 10px 4px; }
+    .solution-container { padding: 14px 10px; }
+    .solution-step { padding-left: 8px; font-size: 0.95em; }
+    .solution-final { padding: 8px 4px; font-size: 0.95em; }
     .buttons-container { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .buttons-container .action-btn { width: 100%; padding: 12px 8px; }
     .stats-container { grid-template-columns: repeat(2, 1fr); }

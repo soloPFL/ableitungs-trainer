@@ -48,7 +48,8 @@
     }
 
     // Klammern um Ausdrücke mit + / -
-    const par = (tex) => (/[+\-]/.test(tex.replace(/^-/, '').replace(/\{[^{}]*\}/g, '')) ? T`\left(${tex}\right)` : tex);
+    const par = (tex) => (/^\s*-/.test(tex) || /[+\-]/.test(tex.replace(/\{[^{}]*\}/g, '')) ? T`\left(${tex}\right)` : tex);
+    const mono = (c, n, v) => polyTex([[c, n]], v); // c·x^n schön formatiert
 
     // Polynom: Liste von [Koeffizient, Exponent]
     function polyTex(terms, v) {
@@ -146,8 +147,8 @@
             ],
             steps: [
                 `Faktorregel: ${m(T`(c\cdot g(x))' = c\cdot g'(x)`)}`,
-                `Potenzregel für ${m(`x^{${n}}`)}: ${m(T`${n}x^{${n - 1}}`)}`,
-                D(T`f'(x) = ${c}\cdot ${n}x^{${n - 1}} = ${polyTex(d)}`)
+                `Potenzregel für ${m(`x^{${n}}`)}: ${m(mono(n, n - 1))}`,
+                D(T`f'(x) = ${c}\cdot ${mono(n, n - 1)} = ${polyTex(d)}`)
             ],
             mistakes: [
                 { expr: `${c}*x^${n - 1}`, msg: `Der Exponent ${n} muss mit dem Faktor ${c} multipliziert werden.` },
@@ -167,7 +168,7 @@
             answerTex: T`f'(x) = ${a}`,
             tips: [
                 'Bei einer Geraden ist die Ableitung überall gleich: die Steigung.',
-                `${m(T`${polyTex([[a, 1]])} = ${a}x^1`)}, und ein konstanter Summand fällt weg.`
+                `${m(T`${polyTex([[a, 1]])} = ${a}\cdot x^{1}`)}, und ein konstanter Summand fällt weg.`
             ],
             steps: [
                 `${m(polyTex([[a, 1]]))} abgeleitet ergibt ${m(a)} (Potenzregel mit ${m('x^1')}).`,
@@ -417,7 +418,7 @@
             answerTex: T`f'(x) = \frac{${n}}{x}`,
             tips: [
                 `Logarithmusgesetz: ${m(T`\ln\left(x^{n}\right) = n\cdot\ln(x)`)}`,
-                `Oder Kettenregel: ${m(T`\frac{1}{x^{${n}}}\cdot ${n}x^{${n - 1}}`)}`
+                `Oder Kettenregel: ${m(T`\frac{1}{x^{${n}}}\cdot ${mono(n, n - 1)}`)}`
             ],
             steps: [
                 D(T`f(x) = ${n}\ln(x)`),
@@ -497,7 +498,7 @@
         const kTex = k === 1 ? '' : k === -1 ? '-' : k;
         const res = a * k * k;
         return {
-            display: T`f(x) = ${a === 1 ? '' : a}e^{${kTex}x} + ${rnd(1, 9)}x`,
+            display: T`f(x) = ${a === 1 ? '' : a}e^{${kTex}x} + ${mono(rnd(1, 9), 1)}`,
             prompt: `Bilde die zweite Ableitung ${m(`f''(x)`)}.`,
             answer: { kind: 'expr', expr: `${res}*e^(${k}*x)`, domain: [-2, 2] },
             answerTex: T`f''(x) = ${res === 1 ? '' : res}e^{${kTex}x}`,
@@ -515,9 +516,9 @@
         const n = rnd(2, 4);
         const a = rnd(2, 5);
         return pick([
-            { tex: `x^{${n}}`, expr: `x^${n}`, dtex: `${n}x^{${n - 1}}`, dexpr: `${n}*x^${n - 1}` },
+            { tex: `x^{${n}}`, expr: `x^${n}`, dtex: mono(n, n - 1), dexpr: `${n}*x^${n - 1}` },
             { tex: 'x', expr: 'x', dtex: '1', dexpr: '1' },
-            { tex: `${a}x^{${n}}`, expr: `${a}*x^${n}`, dtex: `${a * n}x^{${n - 1}}`, dexpr: `${a * n}*x^${n - 1}` },
+            { tex: `${a}x^{${n}}`, expr: `${a}*x^${n}`, dtex: mono(a * n, n - 1), dexpr: `${a * n}*x^${n - 1}` },
             { tex: `x^{2} + ${a}`, expr: `(x^2+${a})`, dtex: '2x', dexpr: '2*x' }
         ]);
     };
@@ -602,7 +603,7 @@
         ]);
         const n = rnd(2, 5);
         const outer = pick([
-            { f: (g) => T`\left(${g}\right)^{${n}}`, fe: (g) => `${g}^${n}`, df: (g) => T`${n}\left(${g}\right)^{${n - 1}}`, dfe: (g) => `${n}*${g}^${n - 1}`, name: `Potenz ${m(`u^{${n}}`)}`, rule: T`(u^{${n}})' = ${n}u^{${n - 1}}` },
+            { f: (g) => T`\left(${g}\right)^{${n}}`, fe: (g) => `${g}^${n}`, df: (g) => (n === 2 ? T`2\left(${g}\right)` : T`${n}\left(${g}\right)^{${n - 1}}`), dfe: (g) => `${n}*${g}^${n - 1}`, name: `Potenz ${m(`u^{${n}}`)}`, rule: T`(u^{${n}})' = ${mono(n, n - 1, 'u')}` },
             { f: (g) => T`e^{${g}}`, fe: (g) => `e^${g}`, df: (g) => T`e^{${g}}`, dfe: (g) => `e^${g}`, name: m('e^u'), rule: T`(e^u)' = e^u`, small: true },
             { f: (g) => T`\sin\left(${g}\right)`, fe: (g) => `sin${g}`, df: (g) => T`\cos\left(${g}\right)`, dfe: (g) => `cos${g}`, name: m(T`\sin u`), rule: T`(\sin u)' = \cos u` },
             { f: (g) => T`\cos\left(${g}\right)`, fe: (g) => `cos${g}`, df: (g) => T`-\sin\left(${g}\right)`, dfe: (g) => `(-sin${g})`, name: m(T`\cos u`), rule: T`(\cos u)' = -\sin u` },
@@ -637,7 +638,7 @@
             {
                 display: T`f(x) = x\cdot e^{${kTex}x}`,
                 expr: `e^(${k}*x) + ${k}*x*e^(${k}*x)`,
-                ans: T`e^{${kTex}x} + ${par(String(k))}x\,e^{${kTex}x} = (1 ${k < 0 ? '-' : '+'} ${Math.abs(k) === 1 ? '' : Math.abs(k)}x)\,e^{${kTex}x}`,
+                ans: T`e^{${kTex}x} ${k < 0 ? '-' : '+'} ${mono(Math.abs(k), 1)}\,e^{${kTex}x} = (1 ${k < 0 ? '-' : '+'} ${mono(Math.abs(k), 1)})\,e^{${kTex}x}`,
                 domain: [-1.5, 1.5],
                 tips: ['Produktregel mit u = x und v = e^(kx); für v′ brauchst du die Kettenregel.', `${m(`v' = ${k}e^{${kTex}x}`)}`],
                 rules: 'Produkt- und Kettenregel'
@@ -645,7 +646,7 @@
             {
                 display: T`f(x) = x^{${n}}\ln(x)`,
                 expr: `${n}*x^${n - 1}*ln(x) + x^${n - 1}`,
-                ans: T`${n}x^{${n - 1}}\ln(x) + x^{${n}}\cdot\frac{1}{x} = ${n}x^{${n - 1}}\ln(x) + ${n - 1 === 1 ? 'x' : `x^{${n - 1}}`}`,
+                ans: T`${mono(n, n - 1)}\ln(x) + x^{${n}}\cdot\frac{1}{x} = ${mono(n, n - 1)}\ln(x) + ${mono(1, n - 1)}`,
                 domain: POS,
                 tips: [`Produktregel mit ${m(`u = x^{${n}}`)} und ${m(T`v = \ln(x)`)}.`, `${m(T`x^{${n}}\cdot\frac1x`)} lässt sich kürzen.`],
                 rules: 'Produktregel'
@@ -728,7 +729,7 @@
             steps: [
                 D(T`f'(x) = ${polyTex(d)}`),
                 `Punkt: ${m(`f(${x0}) = ${y0}`)}, Steigung: ${m(`m = f'(${x0}) = ${mSlope}`)}`,
-                D(T`t(x) = ${mSlope}\cdot(x ${x0 < 0 ? '+' : '-'} ${Math.abs(x0)}) ${y0 < 0 ? '-' : '+'} ${Math.abs(y0)} = ${tTex}`)
+                D(T`t(x) = ${mSlope}\cdot ${x0 === 0 ? 'x' : `(x ${x0 < 0 ? '+' : '-'} ${Math.abs(x0)})`}${y0 === 0 ? '' : ` ${y0 < 0 ? '-' : '+'} ${Math.abs(y0)}`} = ${tTex}`)
             ],
             mistakes: [
                 { expr: `${mSlope}*x`, msg: 'Die Steigung stimmt, aber der y-Achsenabschnitt b fehlt.' },
