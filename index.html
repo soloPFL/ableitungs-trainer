@@ -2,1809 +2,268 @@
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-    <meta http-equiv="Pragma" content="no-cache">
-    <meta http-equiv="Expires" content="0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Ableitungs-Trainer</title>
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
-    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-    <!-- jsPDF für PDF-Export -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <!-- html2canvas für HTML zu Canvas -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            padding: 20px;
-            color: #333;
-        }
-
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-            overflow: hidden;
-        }
-
-        header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-
-        h1 {
-            font-size: 2.5em;
-            margin-bottom: 10px;
-        }
-
-        .subtitle {
-            font-size: 1.1em;
-            opacity: 0.9;
-        }
-
-        .content {
-            padding: 30px;
-        }
-
-        .difficulty-selector {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-        }
-
-        .difficulty-btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1em;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            color: white;
-        }
-
-        .difficulty-btn.easy {
-            background: #4CAF50;
-        }
-
-        .difficulty-btn.medium {
-            background: #FF9800;
-        }
-
-        .difficulty-btn.hard {
-            background: #F44336;
-        }
-
-        .difficulty-btn.bwl {
-            background: #9C27B0;
-        }
-
-        /* Modal Overlay */
-        .modal-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.7);
-            z-index: 1000;
-            display: none;
-        }
-
-        .modal-content {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
-            width: 90%;
-            max-width: 800px;
-            max-height: 90vh;
-            overflow-y: auto;
-            z-index: 1001;
-            display: none;
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 20px 25px;
-            border-bottom: 2px solid #e9ecef;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            border-radius: 15px 15px 0 0;
-            color: white;
-        }
-
-        .modal-header h3 {
-            margin: 0;
-            font-size: 1.5em;
-            font-weight: 600;
-        }
-
-        .close-btn {
-            background: rgba(255, 255, 255, 0.2);
-            border: none;
-            color: white;
-            font-size: 1.8em;
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .close-btn:hover {
-            background: rgba(255, 255, 255, 0.3);
-            transform: scale(1.1);
-        }
-
-        .modal-body {
-            padding: 25px;
-        }
-
-        .modal-body h4 {
-            color: #764ba2;
-            margin: 25px 0 15px 0;
-            font-size: 1.2em;
-            font-weight: 600;
-            border-bottom: 2px solid #e9ecef;
-            padding-bottom: 8px;
-        }
-
-        .formula-list {
-            display: block;
-        }
-
-        .formula-item {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 12px;
-            border-left: 4px solid #667eea;
-        }
-
-        .formula-title {
-            color: #667eea;
-            font-size: 1.1em;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .formula-main {
-            font-size: 1.2em;
-            text-align: center;
-            margin: 10px 0;
-            padding: 10px;
-            background: white;
-            border-radius: 6px;
-            min-height: 50px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .formula-description {
-            color: #495057;
-            font-size: 0.95em;
-            line-height: 1.6;
-            margin-top: 8px;
-        }
-
-        .formula-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-            gap: 20px;
-        }
-
-        .formula-card {
-            background: white;
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.08);
-            border: 1px solid #e9ecef;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .formula-card:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
-        }
-
-        .formula-card h4 {
-            color: #667eea;
-            margin-bottom: 12px;
-            font-size: 1.15em;
-            font-weight: 600;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 8px;
-        }
-
-        .formula-card .formula-main {
-            font-size: 1.2em;
-            text-align: center;
-            margin: 10px 0;
-            padding: 10px;
-            background: #f8f9fa;
-            border-radius: 6px;
-            min-height: 60px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .formula-card .formula-description {
-            color: #495057;
-            font-size: 0.95em;
-            line-height: 1.6;
-            margin-top: 10px;
-            padding-top: 10px;
-            border-top: 1px solid #e9ecef;
-        }
-
-        .formula-card small {
-            color: #6c757d;
-            font-size: 0.85em;
-            display: block;
-            margin-top: 8px;
-            font-style: italic;
-        }
-
-        /* Responsive Anpassungen für die Formelübersicht */
-        @media (max-width: 768px) {
-            .formula-grid {
-                grid-template-columns: 1fr;
-                gap: 15px;
+    <meta name="description" content="Übe Ableitungen von einfach bis BWL Bachelor: Potenz-, Produkt-, Quotienten- und Kettenregel, Kurvendiskussion, Grenzkosten, Cournot und Elastizitäten.">
+    <meta name="theme-color" content="#6a5acd">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        // Theme früh setzen, damit es nicht flackert
+        try {
+            const s = JSON.parse(localStorage.getItem('ableitungs-trainer-v2') || '{}');
+            if (s.settings && s.settings.theme && s.settings.theme !== 'auto') document.documentElement.dataset.theme = s.settings.theme;
+        } catch (e) { /* ignorieren */ }
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]'], ['$$', '$$']]
+            },
+            options: { enableMenu: false },
+            chtml: { displayAlign: 'center' },
+            startup: {
+                ready: () => {
+                    MathJax.startup.defaultReady();
+                    MathJax.startup.promise.then(() => document.dispatchEvent(new Event('mathjax-ready')));
+                }
             }
-            
-            .bwl-overview {
-                padding: 15px;
-            }
-            
-            .formula-card {
-                padding: 15px;
-            }
-        }
-
-        .difficulty-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        .difficulty-btn.active {
-            box-shadow: 0 0 0 3px white, 0 0 0 5px currentColor;
-        }
-
-        .task-container {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 25px;
-            margin-bottom: 25px;
-            border-left: 5px solid #667eea;
-        }
-
-        .function-display {
-            font-size: 1.8em;
-            text-align: center;
-            margin: 20px 0;
-            padding: 15px;
-            background: white;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        }
-
-        .instruction {
-            text-align: center;
-            margin-bottom: 20px;
-            color: #666;
-            font-size: 1.1em;
-        }
-
-        .buttons-container {
-            display: flex;
-            justify-content: center;
-            gap: 15px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-        }
-
-        .action-btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1em;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            color: white;
-        }
-
-        .btn-primary {
-            background: #667eea;
-        }
-
-        .btn-secondary {
-            background: #764ba2;
-        }
-
-        .btn-export {
-            background: #FF5722;
-        }
-
-        .action-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-        }
-
-        .solution-container {
-            margin-top: 20px;
-            padding: 20px;
-            background: white;
-            border-radius: 8px;
-            border: 2px solid #e0e0e0;
-            display: none;
-        }
-
-        .solution-content {
-            line-height: 1.8;
-        }
-
-        .solution-step {
-            margin-bottom: 15px;
-            padding-left: 20px;
-            border-left: 3px solid #667eea;
-        }
-
-        .solution-step:last-child {
-            margin-bottom: 0;
-        }
-
-        .tip-container {
-            margin-top: 15px;
-            padding: 15px;
-            background: #fff3cd;
-            border-radius: 8px;
-            border: 2px solid #ffc107;
-            display: none;
-        }
-
-        .tip-content {
-            color: #856404;
-            font-style: italic;
-        }
-
-        .result-display {
-            margin-top: 20px;
-            padding: 15px;
-            background: #d4edda;
-            border-radius: 8px;
-            border: 2px solid #28a745;
-            text-align: center;
-            display: none;
-        }
-
-        .result-content {
-            color: #155724;
-            font-weight: 600;
-        }
-
-        .error-display {
-            margin-top: 20px;
-            padding: 15px;
-            background: #f8d7da;
-            border-radius: 8px;
-            border: 2px solid #f5c6cb;
-            text-align: center;
-            display: none;
-        }
-
-        .error-content {
-            color: #721c24;
-            font-weight: 600;
-        }
-
-        .user-input-container {
-            margin: 20px 0;
-            text-align: center;
-        }
-
-        .user-input {
-            padding: 12px;
-            font-size: 1.1em;
-            width: 300px;
-            max-width: 100%;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .user-input:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-        }
-
-        .check-btn {
-            margin-top: 10px;
-        }
-
-        .stats-container {
-            display: flex;
-            justify-content: space-around;
-            padding: 20px;
-            background: #f8f9fa;
-            border-radius: 10px;
-            margin-top: 20px;
-        }
-
-        .stat-item {
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #667eea;
-        }
-
-        .stat-label {
-            color: #666;
-            font-size: 0.9em;
-        }
-
-        footer {
-            text-align: center;
-            padding: 20px;
-            color: #666;
-            font-size: 0.9em;
-        }
-
-        footer a {
-            color: inherit;
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            text-decoration: underline;
-        }
-
-        @media (max-width: 600px) {
-            .difficulty-selector {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .buttons-container {
-                flex-direction: column;
-                align-items: center;
-            }
-
-            .action-btn {
-                width: 100%;
-                max-width: 300px;
-            }
-
-            .stats-container {
-                flex-direction: column;
-                gap: 15px;
-            }
-
-            h1 {
-                font-size: 1.8em;
-            }
-
-            .function-display {
-                font-size: 1.4em;
-            }
-        }
-
-        /* Animationen */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .fade-in {
-            animation: fadeIn 0.3s ease-out;
-        }
-    </style>
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
     <div class="container">
-        <header>
-            <h1>Ableitungs-Trainer</h1>
-            <p class="subtitle">Übe das Bilden von Ableitungen - von einfach bis BWL Bachelor</p>
+        <header class="app-header">
+            <div class="header-text">
+                <h1>Ableitungs-Trainer</h1>
+                <p class="subtitle">Ableitungen üben – von einfach bis BWL Bachelor</p>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn" id="themeBtn" type="button" title="Farbschema wechseln" aria-label="Farbschema wechseln">🌓</button>
+            </div>
         </header>
 
-        <div class="content">
-            <div class="difficulty-selector">
-                <button class="difficulty-btn easy active" onclick="selectDifficulty('easy')">Einfach</button>
-                <button class="difficulty-btn medium" onclick="selectDifficulty('medium')">Mittel</button>
-                <button class="difficulty-btn hard" onclick="selectDifficulty('hard')">Schwer</button>
-                <button class="difficulty-btn bwl" onclick="selectDifficulty('bwl')">BWL Bachelor</button>
+        <main class="content">
+            <!-- Modus -->
+            <div class="mode-tabs" role="tablist" aria-label="Modus">
+                <button class="mode-tab active" role="tab" aria-selected="true" data-mode="practice" type="button">Üben</button>
+                <button class="mode-tab" role="tab" aria-selected="false" data-mode="test" type="button">Test (10 Aufgaben)</button>
             </div>
 
-            <!-- Formelübersicht Button - IMMER sichtbar -->
-            <div class="formula-button-container" style="text-align: center; margin-bottom: 20px;">
-                <button class="action-btn btn-secondary" onclick="toggleFormulaOverview()" id="formulaOverviewBtn">
-                    📚 Formelübersicht
-                </button>
+            <!-- Stufe / Themen -->
+            <div class="difficulty-selector" role="group" aria-label="Schwierigkeit">
+                <button class="difficulty-btn easy active" data-level="easy" type="button">Einfach</button>
+                <button class="difficulty-btn medium" data-level="medium" type="button">Mittel</button>
+                <button class="difficulty-btn hard" data-level="hard" type="button">Schwer</button>
+                <button class="difficulty-btn kurve" data-level="kurve" type="button">Kurvendiskussion</button>
+                <button class="difficulty-btn bwl" data-level="bwl" type="button">BWL Bachelor</button>
+                <button class="difficulty-btn custom" data-level="custom" type="button">Eigene Auswahl</button>
             </div>
 
-            <!-- Overlay für Formelübersicht -->
-            <div class="modal-overlay" id="formulaOverlay" style="display: none;" onclick="toggleFormulaOverview()">
+            <div class="topic-panel" id="topicPanel" hidden>
+                <p class="topic-panel-title">Wähle die Themen, die du üben möchtest:</p>
+                <div class="topic-chips" id="topicChips"></div>
             </div>
 
-            <!-- Komplette Formelübersicht als Overlay -->
-            <div class="modal-content" id="formulaOverview" style="display: none;">
-                <div class="modal-header">
-                    <h3>📚 Formelübersicht</h3>
-                    <button class="close-btn" onclick="toggleFormulaOverview()">×</button>
+            <div class="toolbar">
+                <button class="ghost-btn" type="button" id="formulaBtn">📚 Formelübersicht</button>
+                <button class="ghost-btn" type="button" id="worksheetBtn">🖨️ Arbeitsblatt / PDF</button>
+                <button class="ghost-btn" type="button" id="helpBtn">⌨️ Eingabehilfe</button>
+            </div>
+
+            <!-- Aufgabe -->
+            <section class="task-container" id="taskCard" aria-live="polite">
+                <div class="task-meta">
+                    <span class="badge" id="topicBadge">Potenzregel</span>
+                    <span class="test-progress" id="testProgress" hidden></span>
                 </div>
-                <div class="modal-body">
-                    <h4>🔹 Grundlegende Ableitungsregeln</h4>
-                    <div class="formula-list">
-                        <div class="formula-item">
-                            <div class="formula-title">Potenzregel</div>
-                            <div class="formula-main">$$\frac{d}{dx}[x^n] = n \cdot x^{n-1}$$</div>
-                            <div class="formula-description">Für alle reellen Zahlen n</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Konstantenregel</div>
-                            <div class="formula-main">$$\frac{d}{dx}[c] = 0$$</div>
-                            <div class="formula-description">Die Ableitung einer Konstanten ist null</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Faktorregel</div>
-                            <div class="formula-main">$$\frac{d}{dx}[c \cdot f(x)] = c \cdot f'(x)$$</div>
-                            <div class="formula-description">Konstante Faktoren bleiben erhalten</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Summenregel</div>
-                            <div class="formula-main">$$\frac{d}{dx}[f(x) + g(x)] = f'(x) + g'(x)$$</div>
-                            <div class="formula-description">Ableitung der Summe = Summe der Ableitungen</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Produktregel</div>
-                            <div class="formula-main">$$\frac{d}{dx}[f(x) \cdot g(x)] = f'(x) \cdot g(x) + f(x) \cdot g'(x)$$</div>
-                            <div class="formula-description">"Erste mal Ableitung der zweiten plus zweite mal Ableitung der ersten"</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Quotientenregel</div>
-                            <div class="formula-main">$$\frac{d}{dx}\left[\frac{f(x)}{g(x)}\right] = \frac{f'(x)g(x) - f(x)g'(x)}{[g(x)]^2}$$</div>
-                            <div class="formula-description">"NAZ minus ZAN durch N²"</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Kettenregel</div>
-                            <div class="formula-main">$$\frac{d}{dx}[f(g(x))] = f'(g(x)) \cdot g'(x)$$</div>
-                            <div class="formula-description">"Äußere Ableitung mal innere Ableitung"</div>
-                        </div>
-                    </div>
-                    
-                    <h4>🔹 Wichtige Ableitungen</h4>
-                    <div class="formula-list">
-                        <div class="formula-item">
-                            <div class="formula-title">e-Funktion</div>
-                            <div class="formula-main">$$\frac{d}{dx}[e^x] = e^x$$</div>
-                            <div class="formula-description">Die e-Funktion bleibt erhalten</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Natürlicher Logarithmus</div>
-                            <div class="formula-main">$$\frac{d}{dx}[\ln(x)] = \frac{1}{x}$$</div>
-                            <div class="formula-description">Für x > 0</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Sin-Funktion</div>
-                            <div class="formula-main">$$\frac{d}{dx}[\sin(x)] = \cos(x)$$</div>
-                            <div class="formula-description">Sin wird zu Cos</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Cos-Funktion</div>
-                            <div class="formula-main">$$\frac{d}{dx}[\cos(x)] = -\sin(x)$$</div>
-                            <div class="formula-description">Cos wird zu -Sin</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Wurzel</div>
-                            <div class="formula-main">$$\frac{d}{dx}[\sqrt{x}] = \frac{1}{2\sqrt{x}}$$</div>
-                            <div class="formula-description">Oder: (1/2) · x^(-1/2)</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Reziproke</div>
-                            <div class="formula-main">$$\frac{d}{dx}\left[\frac{1}{x}\right] = -\frac{1}{x^2}$$</div>
-                            <div class="formula-description">Negatives Vorzeichen!</div>
-                        </div>
-                    </div>
-                    
-                    <h4>🔹 BWL Formeln</h4>
-                    <div class="formula-list">
-                        <div class="formula-item">
-                            <div class="formula-title">Bogenelastizität der Nachfrage</div>
-                            <div class="formula-main">$$\varepsilon_{y,x} = \frac{\Delta y / y}{\Delta x / x}$$<br>$$= \frac{\Delta y}{\Delta x} \cdot \frac{x}{y}$$</div>
-                            <div class="formula-description">Preiselastizität: ε = (Δx/x) / (Δp/p)<br>Misst die prozentuale Änderung der Nachfrage bei einer prozentualen Preisänderung</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Grenzkosten</div>
-                            <div class="formula-main">$$K'(x) = \frac{dK}{dx}$$</div>
-                            <div class="formula-description">Änderung der Kosten bei einer zusätzlichen Einheit<br>Erste Ableitung der Kostenfunktion</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Grenzumsatz / Grenzerlös</div>
-                            <div class="formula-main">$$E'(x) = \frac{dE}{dx}$$</div>
-                            <div class="formula-description">Änderung des Erlöses bei einer zusätzlichen Einheit<br>Erste Ableitung der Erlösfunktion</div>
-                        </div>
-                        <div class="formula-item">
-                            <div class="formula-title">Grenzgewinn</div>
-                            <div class="formula-main">$$G'(x) = E'(x) - K'(x)$$</div>
-                            <div class="formula-description">Änderung des Gewinns bei einer zusätzlichen Einheit<br>Differenz aus Grenzerlös und Grenzkosten</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="task-container">
-                <p class="instruction">Bilde die Ableitung der folgenden Funktion:</p>
-                <div class="function-display" id="functionDisplay">
-                    $$f(x) = x^2$$
-                </div>
+                <p class="instruction" id="taskPrompt">Bilde die erste Ableitung.</p>
+                <div class="function-display" id="functionDisplay"></div>
 
                 <div class="user-input-container">
-                    <input type="text" class="user-input" id="userAnswer" 
-                           placeholder="Gib deine Lösung ein, z.B. 2x oder f'(x) = 2x" 
-                           onkeypress="if(event.key === 'Enter') checkAnswer()">
-                    <button class="action-btn btn-primary check-btn" onclick="checkAnswer()">Überprüfen</button>
+                    <label class="sr-only" for="userAnswer">Deine Lösung</label>
+                    <div class="input-row">
+                        <input type="text" class="user-input" id="userAnswer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"
+                               placeholder="Deine Lösung, z.B. 6x^2 + 3" enterkeyhint="done">
+                        <button class="icon-btn kb-toggle" id="kbToggle" type="button" title="Mathe-Tastenleiste ein/aus" aria-label="Mathe-Tastenleiste ein/aus" aria-pressed="false">∑</button>
+                    </div>
+                    <div class="preview" id="preview" aria-live="off"></div>
+                    <div class="math-keyboard" id="mathKeyboard" hidden></div>
                 </div>
 
-                <div class="tip-container" id="tipContainer">
-                    <p class="tip-content" id="tipContent"></p>
+                <div class="feedback" id="feedback" hidden></div>
+
+                <div class="tip-container" id="tipContainer" hidden>
+                    <div class="tip-content" id="tipContent"></div>
                 </div>
 
-                <div class="error-display" id="errorContainer">
-                    <p class="error-content" id="errorContent"></p>
-                </div>
-
-                <div class="result-display" id="resultContainer">
-                    <p class="result-content" id="resultContent"></p>
-                </div>
-
-                <div class="solution-container" id="solutionContainer">
-                    <h3>Lösung:</h3>
+                <div class="solution-container" id="solutionContainer" hidden>
+                    <h3>Lösungsweg</h3>
                     <div class="solution-content" id="solutionContent"></div>
                 </div>
 
                 <div class="buttons-container">
-                    <button class="action-btn btn-secondary" onclick="showTip()">Tipp anzeigen</button>
-                    <button class="action-btn btn-secondary" onclick="showSolution()">Lösung anzeigen</button>
-                    <button class="action-btn btn-primary" onclick="generateNewTask()">Neue Aufgabe</button>
-                    <button class="action-btn btn-export" onclick="exportToPDF()">Als PDF exportieren</button>
+                    <button class="action-btn btn-primary" id="checkBtn" type="button">Überprüfen</button>
+                    <button class="action-btn btn-secondary practice-only" id="tipBtn" type="button">Tipp</button>
+                    <button class="action-btn btn-secondary practice-only" id="solutionBtn" type="button">Lösung</button>
+                    <button class="action-btn btn-outline" id="nextBtn" type="button">Neue Aufgabe</button>
                 </div>
-            </div>
+            </section>
 
-            <div class="stats-container">
-                <div class="stat-item">
-                    <div class="stat-value" id="correctCount">0</div>
-                    <div class="stat-label">Richtig</div>
+            <!-- Statistik -->
+            <section class="stats-card" aria-label="Statistik">
+                <div class="stats-container">
+                    <div class="stat-item"><div class="stat-value" id="correctCount">0</div><div class="stat-label">Richtig</div></div>
+                    <div class="stat-item"><div class="stat-value" id="totalCount">0</div><div class="stat-label">Aufgaben</div></div>
+                    <div class="stat-item"><div class="stat-value" id="successRate">–</div><div class="stat-label">Quote</div></div>
+                    <div class="stat-item"><div class="stat-value" id="streak">0</div><div class="stat-label">Serie (Best: <span id="bestStreak">0</span>)</div></div>
                 </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="totalCount">0</div>
-                    <div class="stat-label">Versuche</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="successRate">0%</div>
-                    <div class="stat-label">Erfolgsquote</div>
-                </div>
-            </div>
-        </div>
+                <details class="topic-stats" id="topicStatsDetails">
+                    <summary>Fortschritt nach Themen</summary>
+                    <div id="topicStats"></div>
+                    <label class="switch-row">
+                        <input type="checkbox" id="weakToggle">
+                        <span>Schwächen gezielt üben (Themen mit vielen Fehlern kommen öfter)</span>
+                    </label>
+                    <button class="link-btn" type="button" id="resetStats">Statistik zurücksetzen</button>
+                </details>
+            </section>
+        </main>
 
         <footer>
-            <p><a href="https://github.com/soloPFL/ableitungs-trainer" target="_blank">GitHub Repository</a></p>
+            <p class="shortcuts">Tastatur: <kbd>Enter</kbd> prüfen / weiter · <kbd>T</kbd> Tipp · <kbd>L</kbd> Lösung · <kbd>N</kbd> neue Aufgabe</p>
+            <p><a href="https://github.com/soloPFL/ableitungs-trainer" target="_blank" rel="noopener">GitHub Repository</a></p>
         </footer>
     </div>
 
-    <script>
-        // Statistiken
-        let correctCount = 0;
-        let totalCount = 0;
+    <!-- Modal: Formelübersicht -->
+    <div class="modal" id="formulaModal" role="dialog" aria-modal="true" aria-labelledby="formulaTitle" hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="formulaTitle">📚 Formelübersicht</h3>
+                <button class="close-btn" type="button" data-close aria-label="Schließen">×</button>
+            </div>
+            <div class="modal-body">
+                <h4>Grundlegende Ableitungsregeln</h4>
+                <div class="formula-list">
+                    <div class="formula-item"><div class="formula-title">Potenzregel</div><div class="formula-main">\[\left(x^n\right)' = n \cdot x^{n-1}\]</div><div class="formula-description">Für alle reellen Exponenten n, also auch \(\sqrt{x} = x^{\frac12}\) und \(\frac1x = x^{-1}\)</div></div>
+                    <div class="formula-item"><div class="formula-title">Konstanten- und Faktorregel</div><div class="formula-main">\[(c)' = 0, \qquad \left(c\cdot f(x)\right)' = c \cdot f'(x)\]</div><div class="formula-description">Konstante Summanden fallen weg, konstante Faktoren bleiben stehen</div></div>
+                    <div class="formula-item"><div class="formula-title">Summenregel</div><div class="formula-main">\[\left(f(x) \pm g(x)\right)' = f'(x) \pm g'(x)\]</div><div class="formula-description">Jeder Summand wird einzeln abgeleitet</div></div>
+                    <div class="formula-item"><div class="formula-title">Produktregel</div><div class="formula-main">\[(u \cdot v)' = u' \cdot v + u \cdot v'\]</div><div class="formula-description">„Ableitung der ersten mal zweite plus erste mal Ableitung der zweiten“</div></div>
+                    <div class="formula-item"><div class="formula-title">Quotientenregel</div><div class="formula-main">\[\left(\frac{u}{v}\right)' = \frac{u' \cdot v - u \cdot v'}{v^2}\]</div><div class="formula-description">„NAZ minus ZAN durch N²“ (Nenner · Ableitung Zähler − Zähler · Ableitung Nenner)</div></div>
+                    <div class="formula-item"><div class="formula-title">Kettenregel</div><div class="formula-main">\[\left(f(g(x))\right)' = f'(g(x)) \cdot g'(x)\]</div><div class="formula-description">„Äußere Ableitung mal innere Ableitung“</div></div>
+                </div>
 
-        // Aktuelle Aufgabe
-        let currentTask = null;
-        let currentDifficulty = 'easy';
-        
-        // Für PDF-Export
-        let pdfTaskHistory = [];
+                <h4>Wichtige Ableitungen</h4>
+                <div class="formula-table">
+                    <div>\(f(x)\)</div><div>\(f'(x)\)</div>
+                    <div>\(e^x\)</div><div>\(e^x\)</div>
+                    <div>\(e^{kx}\)</div><div>\(k\,e^{kx}\)</div>
+                    <div>\(a^x\)</div><div>\(\ln(a)\, a^x\)</div>
+                    <div>\(\ln(x)\)</div><div>\(\frac{1}{x}\)</div>
+                    <div>\(\sin(x)\)</div><div>\(\cos(x)\)</div>
+                    <div>\(\cos(x)\)</div><div>\(-\sin(x)\)</div>
+                    <div>\(\tan(x)\)</div><div>\(\frac{1}{\cos^2(x)}\)</div>
+                    <div>\(\sqrt{x}\)</div><div>\(\frac{1}{2\sqrt{x}}\)</div>
+                    <div>\(\frac{1}{x}\)</div><div>\(-\frac{1}{x^2}\)</div>
+                </div>
 
-        // Initialisierung
-        window.onload = function() {
-            generateNewTask();
-            updateStats();
-        };
+                <h4>Kurvendiskussion</h4>
+                <div class="formula-list">
+                    <div class="formula-item"><div class="formula-title">Tangente im Punkt \(x_0\)</div><div class="formula-main">\[t(x) = f'(x_0)\cdot(x - x_0) + f(x_0)\]</div></div>
+                    <div class="formula-item"><div class="formula-title">Extremstellen</div><div class="formula-main">\[f'(x_E) = 0 \quad\text{und}\quad f''(x_E) \neq 0\]</div><div class="formula-description">\(f''(x_E) &lt; 0\): Hochpunkt, \(f''(x_E) &gt; 0\): Tiefpunkt</div></div>
+                    <div class="formula-item"><div class="formula-title">Wendestellen</div><div class="formula-main">\[f''(x_W) = 0 \quad\text{und}\quad f'''(x_W) \neq 0\]</div></div>
+                </div>
 
-        // Auch bei DOMContentLoaded ausführen für bessere Kompatibilität
-        document.addEventListener('DOMContentLoaded', function() {
-            generateNewTask();
-            updateStats();
-        });
+                <h4>BWL-Formeln</h4>
+                <div class="formula-list">
+                    <div class="formula-item"><div class="formula-title">Erlös, Gewinn und Grenzfunktionen</div><div class="formula-main">\[E(x) = p(x)\cdot x, \qquad G(x) = E(x) - K(x)\]</div><div class="formula-description">Grenzkosten \(K'(x)\), Grenzerlös \(E'(x)\), Grenzgewinn \(G'(x) = E'(x) - K'(x)\): ungefähre Änderung bei einer zusätzlichen Einheit</div></div>
+                    <div class="formula-item"><div class="formula-title">Gewinnmaximum / Cournot-Punkt</div><div class="formula-main">\[G'(x) = 0 \;\Leftrightarrow\; E'(x) = K'(x)\]</div><div class="formula-description">Cournot-Menge \(x_C\) aus Grenzerlös = Grenzkosten, Cournot-Preis \(p_C = p(x_C)\)</div></div>
+                    <div class="formula-item"><div class="formula-title">Stückkosten</div><div class="formula-main">\[k(x) = \frac{K(x)}{x}, \qquad k_v(x) = \frac{K_v(x)}{x}\]</div><div class="formula-description">Betriebsoptimum: Minimum von \(k(x)\) → langfristige Preisuntergrenze. Betriebsminimum: Minimum von \(k_v(x)\) → kurzfristige Preisuntergrenze.</div></div>
+                    <div class="formula-item"><div class="formula-title">Punktelastizität der Nachfrage</div><div class="formula-main">\[\varepsilon_{x,p} = \frac{dx}{dp}\cdot\frac{p}{x} = x'(p)\cdot\frac{p}{x(p)}\]</div><div class="formula-description">\(|\varepsilon| &gt; 1\): elastisch, \(|\varepsilon| &lt; 1\): unelastisch</div></div>
+                    <div class="formula-item"><div class="formula-title">Bogenelastizität (Mittelpunktformel)</div><div class="formula-main">\[\varepsilon_{x,p} = \frac{\Delta x / \bar{x}}{\Delta p / \bar{p}} = \frac{\Delta x}{\Delta p}\cdot\frac{\bar p}{\bar x}\]</div><div class="formula-description">mit \(\bar p = \frac{p_1 + p_2}{2}\) und \(\bar x = \frac{x_1 + x_2}{2}\)</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        // Bei Seitenaufruf mit Cache (z.B. Zurück-Button) neu laden
-        window.onpageshow = function(event) {
-            if (event.persisted) {
-                generateNewTask();
-            }
-        };
+    <!-- Modal: Eingabehilfe -->
+    <div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle" hidden>
+        <div class="modal-content narrow">
+            <div class="modal-header">
+                <h3 id="helpTitle">⌨️ So gibst du Lösungen ein</h3>
+                <button class="close-btn" type="button" data-close aria-label="Schließen">×</button>
+            </div>
+            <div class="modal-body">
+                <p>Jede mathematisch gleichwertige Schreibweise wird akzeptiert, z.B. <code>2x+6</code>, <code>6 + 2*x</code> oder <code>2(x+3)</code>. Unter dem Eingabefeld siehst du sofort, wie deine Eingabe verstanden wird.</p>
+                <table class="help-table">
+                    <tr><th>Gewünscht</th><th>Eingabe</th></tr>
+                    <tr><td>\(3x^2\)</td><td><code>3x^2</code> oder <code>3x²</code></td></tr>
+                    <tr><td>\(e^{2x}\)</td><td><code>e^(2x)</code> – Klammern um längere Exponenten!</td></tr>
+                    <tr><td>\(\frac{1}{2\sqrt{x}}\)</td><td><code>1/(2sqrt(x))</code> oder <code>1/(2√x)</code></td></tr>
+                    <tr><td>\(-\frac{3}{x^2}\)</td><td><code>-3/x^2</code> oder <code>-3x^-2</code></td></tr>
+                    <tr><td>\(\ln(x)\), \(\sin(x)\)</td><td><code>ln(x)</code>, <code>sin(x)</code>, <code>cos(2x)</code></td></tr>
+                    <tr><td>\(2{,}5\)</td><td><code>2,5</code> oder <code>2.5</code></td></tr>
+                    <tr><td>mehrere Werte</td><td><code>-1; 3</code></td></tr>
+                </table>
+                <p>Ein Präfix wie <code>f'(x) =</code> oder <code>x =</code> darfst du mitschreiben.</p>
+            </div>
+        </div>
+    </div>
 
-        // Schwierigkeitsstufe auswählen
-        function selectDifficulty(difficulty) {
-            currentDifficulty = difficulty;
-            
-            // Aktualisiere die Button-Stile
-            document.querySelectorAll('.difficulty-btn').forEach(btn => {
-                btn.classList.remove('active');
-            });
-            document.querySelector(`.difficulty-btn.${difficulty}`).classList.add('active');
-            
-            // Generiere neue Aufgabe
-            generateNewTask();
-            
-            // Verstecke Tipp, Lösung und Ergebnis
-            hideTip();
-            hideSolution();
-            hideResult();
-            hideError();
-        }
+    <!-- Modal: Arbeitsblatt -->
+    <div class="modal" id="worksheetModal" role="dialog" aria-modal="true" aria-labelledby="worksheetTitle" hidden>
+        <div class="modal-content narrow">
+            <div class="modal-header">
+                <h3 id="worksheetTitle">🖨️ Arbeitsblatt erstellen</h3>
+                <button class="close-btn" type="button" data-close aria-label="Schließen">×</button>
+            </div>
+            <div class="modal-body form">
+                <label>Aufgaben
+                    <select id="wsSource">
+                        <option value="new">Neue Aufgaben aus der aktuellen Auswahl</option>
+                        <option value="history">Meine zuletzt bearbeiteten Aufgaben</option>
+                    </select>
+                </label>
+                <label>Anzahl
+                    <select id="wsCount">
+                        <option>5</option><option selected>10</option><option>15</option><option>20</option>
+                    </select>
+                </label>
+                <label>Lösungen
+                    <select id="wsSolutions">
+                        <option value="end">Auf einer eigenen Seite am Ende</option>
+                        <option value="inline">Direkt unter jeder Aufgabe</option>
+                        <option value="none">Ohne Lösungen</option>
+                    </select>
+                </label>
+                <p class="hint">Im Druckdialog kannst du „Als PDF speichern“ wählen.</p>
+                <div class="buttons-container">
+                    <button class="action-btn btn-primary" type="button" id="wsPrint">Drucken / PDF</button>
+                    <button class="action-btn btn-outline" type="button" id="wsLatex">LaTeX herunterladen</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
-        // Formelübersicht umschalten (Overlay)
-        function toggleFormulaOverview() {
-            const overlay = document.getElementById('formulaOverlay');
-            const modal = document.getElementById('formulaOverview');
-            
-            if (modal.style.display === 'none' || modal.style.display === '') {
-                overlay.style.display = 'block';
-                modal.style.display = 'block';
-                modal.classList.add('fade-in');
-                // MathJax neu rendern
-                if (window.MathJax) {
-                    MathJax.typesetPromise().catch((err) => console.log(err));
-                }
-            } else {
-                overlay.style.display = 'none';
-                modal.style.display = 'none';
-                modal.classList.remove('fade-in');
-            }
-        }
+    <!-- Modal: Testergebnis -->
+    <div class="modal" id="resultModal" role="dialog" aria-modal="true" aria-labelledby="resultTitle" hidden>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="resultTitle">🏁 Testergebnis</h3>
+                <button class="close-btn" type="button" data-close aria-label="Schließen">×</button>
+            </div>
+            <div class="modal-body" id="resultBody"></div>
+        </div>
+    </div>
 
-        // Neue Aufgabe generieren - DYNAMISCH!
-        function generateNewTask() {
-            const task = generateRandomTask(currentDifficulty);
-            currentTask = task;
-            
-            // Speichere die aktuelle Aufgabe für den PDF-Export
-            pdfTaskHistory.push({
-                function: task.function,
-                derivative: task.derivative,
-                steps: task.steps,
-                tip: task.tip,
-                rule: task.rule,
-                difficulty: currentDifficulty,
-                timestamp: new Date().toISOString()
-            });
-            
-            // Behalte nur die letzten 10 Aufgaben
-            if (pdfTaskHistory.length > 10) {
-                pdfTaskHistory.shift();
-            }
-            
-            // Zeige die Funktion an (mit MathJax)
-            document.getElementById('functionDisplay').innerHTML = `$$${task.function}$$`;
-            document.getElementById('functionDisplay').classList.add('fade-in');
-            
-            // Setze das Eingabefeld zurück
-            document.getElementById('userAnswer').value = '';
-            
-            // Verstecke Tipp, Lösung und Ergebnis
-            hideTip();
-            hideSolution();
-            hideResult();
-            hideError();
-            
-            // MathJax neu rendern
-            if (window.MathJax) {
-                MathJax.typesetPromise().catch((err) => console.log(err));
-            }
-        }
+    <!-- Druckbereich -->
+    <div id="printArea" class="print-area" aria-hidden="true"></div>
 
-        // DYNAMISCHE AUFGABENGENERIERUNG
-        function generateRandomTask(difficulty) {
-            const taskTypes = getTaskTypesForDifficulty(difficulty);
-            const randomType = taskTypes[Math.floor(Math.random() * taskTypes.length)];
-            
-            return randomType.generator();
-        }
-
-        function getTaskTypesForDifficulty(difficulty) {
-            const easyTasks = [
-                // Potenzregel: x^n
-                {
-                    name: 'Potenzregel einfach',
-                    generator: () => {
-                        const n = Math.floor(Math.random() * 5) + 2; // 2-6
-                        const functionStr = `f(x) = x^{${n}}`;
-                        const derivative = `${n}x^{${n-1}}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = x^{${n}}$$`,
-                            `Anwenden der Potenzregel: $$\frac{d}{dx}[x^n] = n\cdot x^{n-1}$$`,
-                            `Hier: n = ${n}, also $$f'(x) = ${n}x^{${n-1}}$$`
-                        ];
-                        const tip = `Verwende die Potenzregel: $$\frac{d}{dx}[x^n] = n\cdot x^{n-1}$$`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Potenzregel' };
-                    }
-                },
-                // Konstante * x^n
-                {
-                    name: 'Potenzregel mit Konstante',
-                    generator: () => {
-                        const c = Math.floor(Math.random() * 5) + 2; // 2-6
-                        const n = Math.floor(Math.random() * 4) + 2; // 2-5
-                        const functionStr = `f(x) = ${c}x^{${n}}`;
-                        const derivative = `${c * n}x^{${n-1}}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = ${c}x^{${n}}$$`,
-                            `Konstante bleibt erhalten: ${c} \\cdot \\frac{d}{dx}[x^{${n}}]`,
-                            `Potenzregel: ${c} \\cdot ${n}x^{${n-1}} = ${c * n}x^{${n-1}}`
-                        ];
-                        const tip = `Ziehe die Konstante ${c} vor die Ableitung und wende dann die Potenzregel an.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Potenzregel mit Konstante' };
-                    }
-                },
-                // Lineare Funktion
-                {
-                    name: 'Lineare Funktion',
-                    generator: () => {
-                        const c = Math.floor(Math.random() * 10) + 1; // 1-10
-                        const functionStr = `f(x) = ${c}x`;
-                        const derivative = `${c}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = ${c}x = ${c}x^1$$`,
-                            `Potenzregel: $$\frac{d}{dx}[${c}x^1] = ${c}\\cdot 1\\cdot x^0 = ${c}$$`
-                        ];
-                        const tip = `${c}x ist dasselbe wie ${c}x^1. Wende die Potenzregel an.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Potenzregel' };
-                    }
-                },
-                // Konstante
-                {
-                    name: 'Konstante',
-                    generator: () => {
-                        const c = Math.floor(Math.random() * 20) + 1; // 1-20
-                        const functionStr = `f(x) = ${c}`;
-                        const derivative = `0`;
-                        const steps = [
-                            `Gegeben: $$f(x) = ${c}$$ (Konstante)`,
-                            `Die Ableitung einer Konstanten ist immer 0`
-                        ];
-                        const tip = `Die Ableitung einer Konstanten ist immer 0.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Konstantenregel' };
-                    }
-                },
-                // Wurzel
-                {
-                    name: 'Wurzel',
-                    generator: () => {
-                        const functionStr = `f(x) = \\sqrt{x}`;
-                        const derivative = `\\frac{1}{2\\sqrt{x}}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = \\sqrt{x} = x^{1/2}$$`,
-                            `Potenzregel: $$\\frac{d}{dx}[x^{1/2}] = \\frac{1}{2}x^{-1/2}$$`,
-                            `Umgeschrieben: $$\\frac{1}{2}x^{-1/2} = \\frac{1}{2\\sqrt{x}}$$`
-                        ];
-                        const tip = `Schreibe \\sqrt{x} als x^{1/2} und wende die Potenzregel an.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Potenzregel mit Wurzeln' };
-                    }
-                },
-                // 1/x
-                {
-                    name: 'Reziproke',
-                    generator: () => {
-                        const functionStr = `f(x) = \\frac{1}{x}`;
-                        const derivative = `-\\frac{1}{x^2}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = \\frac{1}{x} = x^{-1}$$`,
-                            `Potenzregel: $$\\frac{d}{dx}[x^{-1}] = -1\\cdot x^{-2} = -\\frac{1}{x^2}$$`
-                        ];
-                        const tip = `Schreibe 1/x als x^{-1} und wende die Potenzregel an.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Potenzregel mit negativen Exponenten' };
-                    }
-                }
-            ];
-
-            const mediumTasks = [
-                ...easyTasks,
-                // Summenregel
-                {
-                    name: 'Summenregel',
-                    generator: () => {
-                        const terms = [];
-                        let derivativeTerms = [];
-                        let steps = [`Gegeben: `];
-                        
-                        // 2-3 Terme generieren
-                        const numTerms = Math.floor(Math.random() * 2) + 2;
-                        
-                        for (let i = 0; i < numTerms; i++) {
-                            const type = Math.random();
-                            if (type < 0.4) {
-                                // x^n Term
-                                const n = Math.floor(Math.random() * 4) + 2;
-                                const c = Math.floor(Math.random() * 5) + 1;
-                                terms.push(`${c}x^{${n}}`);
-                                derivativeTerms.push(`${c * n}x^{${n-1}}`);
-                                steps.push(`$$\\frac{d}{dx}[${c}x^{${n}}] = ${c * n}x^{${n-1}}$$`);
-                            } else if (type < 0.7) {
-                                // Lineare Funktion
-                                const c = Math.floor(Math.random() * 10) + 1;
-                                terms.push(`${c}x`);
-                                derivativeTerms.push(`${c}`);
-                                steps.push(`$$\\frac{d}{dx}[${c}x] = ${c}$$`);
-                            } else {
-                                // Konstante
-                                const c = Math.floor(Math.random() * 10) + 1;
-                                terms.push(`${c}`);
-                                derivativeTerms.push(`0`);
-                                steps.push(`$$\\frac{d}{dx}[${c}] = 0$$`);
-                            }
-                        }
-                        
-                        const functionStr = `f(x) = ${terms.join(' + ')}`;
-                        const derivative = derivativeTerms.join(' + ').replace(/\+ -/g, '- ').replace(/\+ 0/g, '').replace(/ - 0/g, '');
-                        
-                        steps[0] += `$$f(x) = ${terms.join(' + ')}$$`;
-                        steps.unshift('Summenregel: Jeder Term wird einzeln abgeleitet');
-                        steps.push(`Ergebnis: $$f'(x) = ${derivative}$$`);
-                        
-                        const tip = 'Leite jeden Term einzeln ab. Konstanten fallen weg.';
-                        return { function: functionStr, derivative, steps, tip, rule: 'Summenregel' };
-                    }
-                },
-                // e^(kx)
-                {
-                    name: 'e-Funktion einfach',
-                    generator: () => {
-                        const k = Math.floor(Math.random() * 5) + 1; // 1-5
-                        const functionStr = `f(x) = e^{${k}x}`;
-                        const derivative = `${k}e^{${k}x}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = e^{${k}x}$$`,
-                            `Kettenregel: $$\\frac{d}{dx}[e^u] = e^u \\cdot u'$$`,
-                            `u = ${k}x, u' = ${k}`,
-                            `$$f'(x) = e^{${k}x} \\cdot ${k} = ${k}e^{${k}x}$$`
-                        ];
-                        const tip = `Verwende die Kettenregel. Die Ableitung von e^u ist e^u · u'.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Kettenregel mit e-Funktion' };
-                    }
-                },
-                // sin(kx)
-                {
-                    name: 'Sin-Funktion',
-                    generator: () => {
-                        const k = Math.floor(Math.random() * 4) + 1; // 1-4
-                        const functionStr = `f(x) = \\sin(${k}x)`;
-                        const derivative = `${k}\\cos(${k}x)`;
-                        const steps = [
-                            `Gegeben: $$f(x) = \\sin(${k}x)$$`,
-                            `Kettenregel: $$\\frac{d}{dx}[\\sin(u)] = \\cos(u) \\cdot u'$$`,
-                            `u = ${k}x, u' = ${k}`,
-                            `$$f'(x) = \\cos(${k}x) \\cdot ${k} = ${k}\\cos(${k}x)$$`
-                        ];
-                        const tip = `Wende die Kettenregel an. Die Ableitung von sin(u) ist cos(u) · u'.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Kettenregel mit trigonometrischer Funktion' };
-                    }
-                },
-                // cos(kx)
-                {
-                    name: 'Cos-Funktion',
-                    generator: () => {
-                        const k = Math.floor(Math.random() * 4) + 1; // 1-4
-                        const functionStr = `f(x) = \\cos(${k}x)`;
-                        const derivative = `-${k}\\sin(${k}x)`;
-                        const steps = [
-                            `Gegeben: $$f(x) = \\cos(${k}x)$$`,
-                            `Kettenregel: $$\\frac{d}{dx}[\\cos(u)] = -\\sin(u) \\cdot u'$$`,
-                            `u = ${k}x, u' = ${k}`,
-                            `$$f'(x) = -\\sin(${k}x) \\cdot ${k} = -${k}\\sin(${k}x)$$`
-                        ];
-                        const tip = `Wende die Kettenregel an. Die Ableitung von cos(u) ist -sin(u) · u'.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Kettenregel mit Cosinus' };
-                    }
-                },
-                // ln(x) + Polynom
-                {
-                    name: 'Logarithmus + Polynom',
-                    generator: () => {
-                        const n = Math.floor(Math.random() * 3) + 2; // 2-4
-                        const c = Math.floor(Math.random() * 5) + 1; // 1-5
-                        const functionStr = `f(x) = \\ln(x) + ${c}x^{${n}}`;
-                        const derivative = `\\frac{1}{x} + ${c * n}x^{${n-1}}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = \\ln(x) + ${c}x^{${n}}$$`,
-                            `Summenregel: Jeder Summand wird einzeln abgeleitet`,
-                            `$$\\frac{d}{dx}[\\ln(x)] = \\frac{1}{x}$$`,
-                            `$$\\frac{d}{dx}[${c}x^{${n}}] = ${c * n}x^{${n-1}}$$`,
-                            `Ergebnis: $$f'(x) = \\frac{1}{x} + ${c * n}x^{${n-1}}$$`
-                        ];
-                        const tip = 'Die Ableitung von ln(x) ist 1/x. Leite dann das Polynom mit der Potenzregel ab.';
-                        return { function: functionStr, derivative, steps, tip, rule: 'Summenregel mit Logarithmus' };
-                    }
-                }
-            ];
-
-            const hardTasks = [
-                ...mediumTasks,
-                // Produktregel: x^n * e^x
-                {
-                    name: 'Produktregel x^n * e^x',
-                    generator: () => {
-                        const n = Math.floor(Math.random() * 4) + 2; // 2-5
-                        const functionStr = `f(x) = x^{${n}}\\cdot e^{x}`;
-                        const derivative = `${n}x^{${n-1}}\\cdot e^{x} + x^{${n}}\\cdot e^{x}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = x^{${n}}\\cdot e^{x}$$`,
-                            `Produktregel: $$(u\\cdot v)' = u'v + uv'$$`,
-                            `u = x^{${n}}, u' = ${n}x^{${n-1}}`,
-                            `v = e^{x}, v' = e^{x}`,
-                            `$$f'(x) = ${n}x^{${n-1}}\\cdot e^{x} + x^{${n}}\\cdot e^{x}$$`,
-                            `$$= e^{x}(${n}x^{${n-1}} + x^{${n}})$$`
-                        ];
-                        const tip = 'Wende die Produktregel an. Die Ableitung von e^x ist e^x.';
-                        return { function: functionStr, derivative, steps, tip, rule: 'Produktregel mit e-Funktion' };
-                    }
-                },
-                // e^(x^2)
-                {
-                    name: 'Kettenregel e^(x^2)',
-                    generator: () => {
-                        const functionStr = `f(x) = e^{x^2}`;
-                        const derivative = `2x\\cdot e^{x^2}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = e^{x^2}$$`,
-                            `Kettenregel: $$\\frac{d}{dx}[e^u] = e^u \\cdot u'$$`,
-                            `u = x^2, u' = 2x`,
-                            `$$f'(x) = e^{x^2} \\cdot 2x = 2x\\cdot e^{x^2}$$`
-                        ];
-                        const tip = 'Verwende die Kettenregel. Der Exponent x^2 muss abgeleitet werden.';
-                        return { function: functionStr, derivative, steps, tip, rule: 'Kettenregel mit e-Funktion' };
-                    }
-                },
-                // sin(x^2)
-                {
-                    name: 'Kettenregel sin(x^2)',
-                    generator: () => {
-                        const functionStr = `f(x) = \\sin(x^2)`;
-                        const derivative = `2x\\cdot \\cos(x^2)`;
-                        const steps = [
-                            `Gegeben: $$f(x) = \\sin(x^2)$$`,
-                            `Kettenregel: $$\\frac{d}{dx}[\\sin(u)] = \\cos(u) \\cdot u'$$`,
-                            `u = x^2, u' = 2x`,
-                            `$$f'(x) = \\cos(x^2) \\cdot 2x = 2x\\cdot \\cos(x^2)$$`
-                        ];
-                        const tip = 'Wende die Kettenregel an. Das Argument x^2 muss abgeleitet werden.';
-                        return { function: functionStr, derivative, steps, tip, rule: 'Kettenregel mit trigonometrischer Funktion' };
-                    }
-                },
-                // Quotientenregel: x^2 / (x + c)
-                {
-                    name: 'Quotientenregel',
-                    generator: () => {
-                        const c = Math.floor(Math.random() * 5) + 1; // 1-5
-                        const functionStr = `f(x) = \\frac{x^2}{x + ${c}}`;
-                        const numerator = `2x(x + ${c}) - x^2\\cdot 1`;
-                        const denominator = `(x + ${c})^2`;
-                        const derivative = `\\frac{${numerator}}{${denominator}}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = \\frac{x^2}{x + ${c}}$$`,
-                            `Quotientenregel: $$\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^2}$$`,
-                            `u = x^2, u' = 2x`,
-                            `v = x + ${c}, v' = 1`,
-                            `$$f'(x) = \\frac{2x\\cdot (x + ${c}) - x^2\\cdot 1}{(x + ${c})^2}$$`,
-                            `$$= \\frac{2x^2 + 2${c}x - x^2}{(x + ${c})^2} = \\frac{x^2 + 2${c}x}{(x + ${c})^2}$$`
-                        ];
-                        const tip = `Verwende die Quotientenregel: (u/v)' = (u'v - uv') / v^2`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Quotientenregel' };
-                    }
-                },
-                // e^(sin(x))
-                {
-                    name: 'Kettenregel e^(sin(x))',
-                    generator: () => {
-                        const functionStr = `f(x) = e^{\\sin(x)}`;
-                        const derivative = `\\cos(x)\\cdot e^{\\sin(x)}`;
-                        const steps = [
-                            `Gegeben: $$f(x) = e^{\\sin(x)}$$`,
-                            `Kettenregel: $$\\frac{d}{dx}[e^u] = e^u \\cdot u'$$`,
-                            `u = \\sin(x), u' = \\cos(x)`,
-                            `$$f'(x) = e^{\\sin(x)} \\cdot \\cos(x) = \\cos(x)\\cdot e^{\\sin(x)}$$`
-                        ];
-                        const tip = 'Verwende die Kettenregel. Die Ableitung von sin(x) ist cos(x).';
-                        return { function: functionStr, derivative, steps, tip, rule: 'Kettenregel mit e-Funktion und trigonometrischer Funktion' };
-                    }
-                }
-            ];
-
-            // BWL Bachelor Aufgaben
-            const bwlTasks = [
-                // Preis-Absatz-Funktionen
-                {
-                    name: 'Preis-Absatz-Funktion linear',
-                    generator: () => {
-                        const p0 = Math.floor(Math.random() * 50) + 100;
-                        const m = Math.floor(Math.random() * 5) + 1;
-                        const functionStr = `p(x) = ${p0} - ${m}x`;
-                        const derivative = `-${m}`;
-                        const steps = [
-                            `Gegeben: Preis-Absatz-Funktion $$p(x) = ${p0} - ${m}x$$`,
-                            `Lineare Funktion: Ableitung der Konstanten ${p0} ist 0`,
-                            `Ableitung von -${m}x ist -${m}`,
-                            `Ergebnis: $$p'(x) = -${m}$$ (Grenzumsatz/Preisänderungsrate)`
-                        ];
-                        const tip = `Bei einer linearen Preis-Absatz-Funktion p(x) = a - bx ist die Ableitung p'(x) = -b.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Preis-Absatz-Funktion linear' };
-                    }
-                },
-                {
-                    name: 'Preis-Absatz-Funktion quadratisch',
-                    generator: () => {
-                        const p0 = Math.floor(Math.random() * 30) + 50;
-                        const a = Math.floor(Math.random() * 3) + 1;
-                        const b = Math.floor(Math.random() * 2) + 1;
-                        const functionStr = `p(x) = ${p0} - ${a}x + ${b}x^2`;
-                        const derivative = `-${a} + ${2*b}x`;
-                        const steps = [
-                            `Gegeben: Preis-Absatz-Funktion $$p(x) = ${p0} - ${a}x + ${b}x^2$$`,
-                            `Konstante ${p0}: Ableitung = 0`,
-                            `Term -${a}x: Ableitung = -${a}`,
-                            `Term ${b}x^2: Ableitung = ${2*b}x (Potenzregel)`,
-                            `Ergebnis: $$p'(x) = -${a} + ${2*b}x$$`
-                        ];
-                        const tip = `Leite jeden Term einzeln ab.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Preis-Absatz-Funktion quadratisch' };
-                    }
-                },
-                // Kostenfunktionen
-                {
-                    name: 'Kostenfunktion linear',
-                    generator: () => {
-                        const Kf = Math.floor(Math.random() * 100) + 50;
-                        const kv = Math.floor(Math.random() * 20) + 5;
-                        const functionStr = `K(x) = ${Kf} + ${kv}x`;
-                        const derivative = `${kv}`;
-                        const steps = [
-                            `Gegeben: Kostenfunktion $$K(x) = ${Kf} + ${kv}x$$`,
-                            `Fixkosten ${Kf}: Ableitung = 0`,
-                            `Variable Kosten ${kv}x: Ableitung = ${kv}`,
-                            `Ergebnis: $$K'(x) = ${kv}$$ (Grenzkosten)`
-                        ];
-                        const tip = `Bei einer linearen Kostenfunktion sind die Grenzkosten K'(x) gleich den variablen Kosten pro Einheit.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Kostenfunktion linear' };
-                    }
-                },
-                {
-                    name: 'Kostenfunktion quadratisch',
-                    generator: () => {
-                        const Kf = Math.floor(Math.random() * 80) + 30;
-                        const a = Math.floor(Math.random() * 10) + 5;
-                        const b = Math.floor(Math.random() * 5) + 1;
-                        const functionStr = `K(x) = ${Kf} + ${a}x + ${b}x^2`;
-                        const derivative = `${a} + ${2*b}x`;
-                        const steps = [
-                            `Gegeben: Kostenfunktion $$K(x) = ${Kf} + ${a}x + ${b}x^2$$`,
-                            `Fixkosten ${Kf}: Ableitung = 0`,
-                            `Linearer Term ${a}x: Ableitung = ${a}`,
-                            `Quadratischer Term ${b}x^2: Ableitung = ${2*b}x`,
-                            `Ergebnis: $$K'(x) = ${a} + ${2*b}x$$ (Grenzkosten)`
-                        ];
-                        const tip = `Leite jeden Term ab. Die Fixkosten fallen weg.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Kostenfunktion quadratisch' };
-                    }
-                },
-                // Gewinnfunktionen
-                {
-                    name: 'Gewinnfunktion einfach',
-                    generator: () => {
-                        const p = Math.floor(Math.random() * 20) + 50;
-                        const k = Math.floor(Math.random() * 10) + 20;
-                        const Kf = Math.floor(Math.random() * 50) + 30;
-                        const functionStr = `G(x) = ${p}x - (${Kf} + ${k}x)`;
-                        const derivative = `${p} - ${k}`;
-                        const steps = [
-                            `Gegeben: Gewinnfunktion $$G(x) = ${p}x - (${Kf} + ${k}x)$$`,
-                            `Vereinfacht: $$G(x) = (${p} - ${k})x - ${Kf}$$`,
-                            `Ableitung der Konstanten -${Kf}: 0`,
-                            `Ableitung von (${p} - ${k})x: ${p} - ${k}`,
-                            `Ergebnis: $$G'(x) = ${p} - ${k}$$ (Grenzgewinn)`
-                        ];
-                        const tip = `Vereinfache zuerst die Funktion. Der Gewinn ist Umsatz minus Kosten.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Gewinnfunktion linear' };
-                    }
-                },
-                {
-                    name: 'Erlösfunktion',
-                    generator: () => {
-                        const p0 = Math.floor(Math.random() * 20) + 60;
-                        const m = Math.floor(Math.random() * 3) + 1;
-                        const functionStr = `E(x) = (${p0} - ${m}x)x`;
-                        const derivative = `${p0} - ${2*m}x`;
-                        const steps = [
-                            `Gegeben: Erlösfunktion $$E(x) = (${p0} - ${m}x)x$$`,
-                            `Erweitert: $$E(x) = ${p0}x - ${m}x^2$$`,
-                            `Ableitung von ${p0}x: ${p0}`,
-                            `Ableitung von -${m}x^2: -${2*m}x`,
-                            `Ergebnis: $$E'(x) = ${p0} - ${2*m}x$$ (Grenzerlös)`
-                        ];
-                        const tip = `Erweitere das Produkt zuerst. Der Erlös ist Preis mal Menge.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Erlösfunktion' };
-                    }
-                },
-                // Bogenelastizität der Nachfrage
-                {
-                    name: 'Bogenelastizität der Nachfrage',
-                    generator: () => {
-                        const x1 = Math.floor(Math.random() * 50) + 50; // 50-99
-                        const x2 = x1 + Math.floor(Math.random() * 20) + 10; // x1+10 to x1+29
-                        const p1 = Math.floor(Math.random() * 50) + 100; // 100-149
-                        const p2 = p1 - Math.floor(Math.random() * 20) - 5; // p1-5 to p1-24
-                        const functionStr = `\\varepsilon_{x,p} = \\frac{\\Delta x / x}{\\Delta p / p} = \\frac{\\Delta x}{\\Delta p} \\cdot \\frac{p}{x}`;
-                        const deltaX = x2 - x1;
-                        const deltaP = p2 - p1;
-                        const xAvg = (x1 + x2) / 2;
-                        const pAvg = (p1 + p2) / 2;
-                        const derivative = `\\frac{${deltaX}}{${deltaP}} \\cdot \\frac{${pAvg}}{${xAvg}}`;
-                        const steps = [
-                            `Gegeben: Bogenelastizität der Nachfrage`,
-                            `Formel: $$\\varepsilon_{x,p} = \\frac{\\Delta x / x}{\\Delta p / p} = \\frac{\\Delta x}{\\Delta p} \\cdot \\frac{p}{x}$$`,
-                            `Daten: x₁ = ${x1}, x₂ = ${x2}, p₁ = ${p1}, p₂ = ${p2}`,
-                            `Δx = x₂ - x₁ = ${x2} - ${x1} = ${deltaX}`,
-                            `Δp = p₂ - p₁ = ${p2} - ${p1} = ${deltaP}`,
-                            `Durchschnittswerte: x = (x₁ + x₂)/2 = ${xAvg}, p = (p₁ + p₂)/2 = ${pAvg}`,
-                            `Einsetzen: $$\\varepsilon_{x,p} = \\frac{${deltaX}}{${deltaP}} \\cdot \\frac{${pAvg}}{${xAvg}}$$`
-                        ];
-                        const tip = `Bogenelastizität: ε = (Δy/y) / (Δx/x) = (Δy/Δx) × (x/y). Verwende Durchschnittswerte für x und y.`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Bogenelastizität der Nachfrage' };
-                    }
-                },
-                {
-                    name: 'Bogenelastizität mit Funktion',
-                    generator: () => {
-                        const a = Math.floor(Math.random() * 5) + 5; // 5-9
-                        const b = Math.floor(Math.random() * 3) + 1; // 1-3
-                        const functionStr = `x(p) = ${a} - ${b}p`;
-                        const derivative = `-${b}`;
-                        const steps = [
-                            `Gegeben: Nachfragefunktion $$x(p) = ${a} - ${b}p$$`,
-                            `Bogenelastizität: $$\\varepsilon_{x,p} = \\frac{\\Delta x / x}{\\Delta p / p} = \\frac{\\Delta x}{\\Delta p} \\cdot \\frac{p}{x}$$`,
-                            `Ableitung: $$x'(p) = -${b}$$ (Steigung der Nachfragekurve)`,
-                            `Für Bogenelastizität: Verwende $$\\frac{\\Delta x}{\\Delta p} = x'(p) = -${b}$$`,
-                            `Ergebnis: $$\\varepsilon_{x,p} = -${b} \\cdot \\frac{p}{x}$$`
-                        ];
-                        const tip = `Bilde zuerst die Ableitung x'(p). Dann setze in die Bogenelastizitätsformel ein: ε = (Δx/Δp) × (p/x) = x'(p) × (p/x).`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Bogenelastizität mit Nachfragefunktion' };
-                    }
-                },
-                {
-                    name: 'Bogenelastizität Umsatz',
-                    generator: () => {
-                        const a = Math.floor(Math.random() * 10) + 10; // 10-19
-                        const b = Math.floor(Math.random() * 2) + 1; // 1-2
-                        const functionStr = `E(p) = (${a} - ${b}p)p`;
-                        const derivative = `${a} - ${2*b}p`;
-                        const steps = [
-                            `Gegeben: Erlösfunktion $$E(p) = (${a} - ${b}p)p = ${a}p - ${b}p^2$$`,
-                            `Bogenelastizität der Nachfrage: $$\\varepsilon_{x,p} = \\frac{\\Delta x / x}{\\Delta p / p} = \\frac{\\Delta x}{\\Delta p} \\cdot \\frac{p}{x}$$`,
-                            `Nachfragefunktion: $$x(p) = ${a} - ${b}p$$`,
-                            `Ableitung: $$x'(p) = -${b}$$`,
-                            `Bogenelastizität: $$\\varepsilon_{x,p} = -${b} \\cdot \\frac{p}{${a} - ${b}p}$$`
-                        ];
-                        const tip = `Leite die Nachfragefunktion x(p) ab. Dann verwende ε = (Δx/Δp) × (p/x) = x'(p) × (p/x).`;
-                        return { function: functionStr, derivative, steps, tip, rule: 'Bogenelastizität Umsatz' };
-                    }
-                }
-            ];
-
-            switch (difficulty) {
-                case 'easy':
-                    return easyTasks;
-                case 'medium':
-                    return mediumTasks;
-                case 'hard':
-                    return hardTasks;
-                case 'bwl':
-                    return bwlTasks;
-                default:
-                    return easyTasks;
-            }
-        }
-
-        // Tipp anzeigen
-        function showTip() {
-            if (currentTask) {
-                document.getElementById('tipContent').innerHTML = currentTask.tip;
-                document.getElementById('tipContainer').style.display = 'block';
-                document.getElementById('tipContainer').classList.add('fade-in');
-                
-                // MathJax neu rendern
-                if (window.MathJax) {
-                    MathJax.typesetPromise().catch((err) => console.log(err));
-                }
-            }
-        }
-
-        // Tipp verstecken
-        function hideTip() {
-            document.getElementById('tipContainer').style.display = 'none';
-            document.getElementById('tipContainer').classList.remove('fade-in');
-        }
-
-        // Lösung anzeigen
-        function showSolution() {
-            if (currentTask) {
-                let solutionHTML = '';
-                currentTask.steps.forEach((step, index) => {
-                    solutionHTML += `<div class="solution-step">${step}</div>`;
-                });
-                document.getElementById('solutionContent').innerHTML = solutionHTML;
-                document.getElementById('solutionContainer').style.display = 'block';
-                document.getElementById('solutionContainer').classList.add('fade-in');
-                
-                // MathJax neu rendern
-                if (window.MathJax) {
-                    MathJax.typesetPromise().catch((err) => console.log(err));
-                }
-            }
-        }
-
-        // Lösung verstecken
-        function hideSolution() {
-            document.getElementById('solutionContainer').style.display = 'none';
-            document.getElementById('solutionContainer').classList.remove('fade-in');
-        }
-
-        // Ergebnis verstecken
-        function hideResult() {
-            document.getElementById('resultContainer').style.display = 'none';
-            document.getElementById('resultContainer').classList.remove('fade-in');
-        }
-
-        // Fehler verstecken
-        function hideError() {
-            document.getElementById('errorContainer').style.display = 'none';
-            document.getElementById('errorContainer').classList.remove('fade-in');
-        }
-
-        // Antwort überprüfen
-        function checkAnswer() {
-            if (!currentTask) return;
-
-            const userAnswer = document.getElementById('userAnswer').value.trim();
-            
-            if (userAnswer === '') {
-                showError('Bitte gib eine Antwort ein!');
-                return;
-            }
-
-            // Erhöhe den Versuchszähler
-            totalCount++;
-            
-            // Normalisiere beide Antworten für den Vergleich
-            const normalizedUserAnswer = normalizeAnswer(userAnswer);
-            const normalizedCorrectAnswer = normalizeAnswer(currentTask.derivative);
-            
-            if (normalizedUserAnswer === normalizedCorrectAnswer) {
-                correctCount++;
-                showResult('Richtig! Gut gemacht!', true);
-            } else {
-                showResult(`Falsch. Die richtige Antwort ist: $$${currentTask.derivative}$$`, false);
-                
-                // MathJax neu rendern
-                if (window.MathJax) {
-                    MathJax.typesetPromise().catch((err) => console.log(err));
-                }
-            }
-            
-            updateStats();
-        }
-
-        // Fehler anzeigen
-        function showError(message) {
-            const errorElement = document.getElementById('errorContent');
-            errorElement.innerHTML = message;
-            document.getElementById('errorContainer').style.display = 'block';
-            document.getElementById('errorContainer').classList.add('fade-in');
-        }
-
-        // Ergebnis anzeigen
-        function showResult(message, isCorrect) {
-            const resultElement = document.getElementById('resultContent');
-            resultElement.innerHTML = message;
-            
-            if (isCorrect) {
-                resultElement.style.color = '#155724';
-                document.getElementById('resultContainer').style.background = '#d4edda';
-                document.getElementById('resultContainer').style.borderColor = '#28a745';
-            } else {
-                resultElement.style.color = '#721c24';
-                document.getElementById('resultContainer').style.background = '#f8d7da';
-                document.getElementById('resultContainer').style.borderColor = '#f5c6cb';
-            }
-            
-            document.getElementById('resultContainer').style.display = 'block';
-            document.getElementById('resultContainer').classList.add('fade-in');
-        }
-
-        // Statistiken aktualisieren
-        function updateStats() {
-            document.getElementById('correctCount').textContent = correctCount;
-            document.getElementById('totalCount').textContent = totalCount;
-            
-            const successRate = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
-            document.getElementById('successRate').textContent = successRate + '%';
-        }
-
-        // Normalisiere Antwort für Vergleich
-        function normalizeAnswer(answer) {
-            // Entferne HTML-Tags
-            let normalized = answer.replace(/<[^>]*>/g, '');
-            
-            // Entferne HTML-Entitäten für Apostroph
-            normalized = normalized.replace(/&apos;/g, '');
-            normalized = normalized.replace(/&#39;/g, '');
-            
-            // Entferne alle Apostrophe (auch die aus f'(x))
-            normalized = normalized.replace(/'/g, '');
-            
-            // Entferne f'(x) = oder f(x) = Präfix (optional)
-            normalized = normalized.replace(/f\(x\)\s*=\s*/gi, '');
-            normalized = normalized.replace(/f'\s*=\s*/gi, '');
-            
-            // Entferne Leerzeichen
-            normalized = normalized.replace(/\s+/g, '');
-            
-            // Ersetze verschiedene Schreibweisen für Multiplikation (entferne alle)
-            normalized = normalized.replace(/·/g, '');
-            normalized = normalized.replace(/×/g, '');
-            normalized = normalized.replace(/÷/g, '/');
-            
-            // Ersetze Unicode-Hochzahlen durch ^n (² → ^2, ³ → ^3, etc.)
-            normalized = normalized.replace(/²/g, '^2');
-            normalized = normalized.replace(/³/g, '^3');
-            normalized = normalized.replace(/⁴/g, '^4');
-            normalized = normalized.replace(/⁵/g, '^5');
-            normalized = normalized.replace(/⁶/g, '^6');
-            normalized = normalized.replace(/⁷/g, '^7');
-            normalized = normalized.replace(/⁸/g, '^8');
-            normalized = normalized.replace(/⁹/g, '^9');
-            
-            // Ersetze LaTeX-Format durch einfaches Format
-            // \frac{a}{b} -> (a)/(b)
-            normalized = normalized.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1)/($2)');
-            // \sqrt{x} -> sqrt(x)
-            normalized = normalized.replace(/\\sqrt\{([^}]+)\}/g, 'sqrt($1)');
-            // \sin, \cos, \ln -> sin, cos, ln
-            normalized = normalized.replace(/\\sin/g, 'sin');
-            normalized = normalized.replace(/\\cos/g, 'cos');
-            normalized = normalized.replace(/\\ln/g, 'ln');
-            // e^{x} -> e^x
-            normalized = normalized.replace(/\{([^}]+)\}/g, '$1');
-            
-            // Ersetze Unicode-Symbole
-            normalized = normalized.replace(/√/g, 'sqrt');
-            normalized = normalized.replace(/π/g, 'pi');
-            
-            // Standardisiere Bruchschreibweise: x^-n → 1/x^n
-            normalized = normalized.replace(/x\^\-1/g, '1/x');
-            normalized = normalized.replace(/x\^\-2/g, '1/x^2');
-            normalized = normalized.replace(/x\^\-3/g, '1/x^3');
-            normalized = normalized.replace(/x\^\-4/g, '1/x^4');
-            normalized = normalized.replace(/x\^\-5/g, '1/x^5');
-            
-            // Entferne überflüssige Klammern
-            normalized = normalized.replace(/\{/g, '');
-            normalized = normalized.replace(/\}/g, '');
-            
-            // Für einfache Vergleiche: Konvertiere zu Kleinbuchstaben
-            normalized = normalized.toLowerCase();
-            
-            return normalized;
-        }
-
-        // Tastaturkürzel
-        document.addEventListener('keydown', function(event) {
-            // Enter-Taste für Überprüfen
-            if (event.key === 'Enter' && document.activeElement.id === 'userAnswer') {
-                checkAnswer();
-            }
-            
-            // T-Taste für Tipp
-            if (event.key === 't' && !event.ctrlKey && !event.altKey && !event.metaKey) {
-                if (document.activeElement.id !== 'userAnswer') {
-                    showTip();
-                }
-            }
-            
-            // L-Taste für Lösung
-            if (event.key === 'l' && !event.ctrlKey && !event.altKey && !event.metaKey) {
-                if (document.activeElement.id !== 'userAnswer') {
-                    showSolution();
-                }
-            }
-            
-            // N-Taste für neue Aufgabe
-            if (event.key === 'n' && !event.ctrlKey && !event.altKey && !event.metaKey) {
-                if (document.activeElement.id !== 'userAnswer') {
-                    generateNewTask();
-                }
-            }
-        });
-
-        // Touch-Unterstützung für Mobile
-        let touchStartX = 0;
-        let touchEndX = 0;
-
-        document.addEventListener('touchstart', function(event) {
-            touchStartX = event.changedTouches[0].screenX;
-        }, false);
-
-        document.addEventListener('touchend', function(event) {
-            touchEndX = event.changedTouches[0].screenX;
-            handleSwipe();
-        }, false);
-
-        function handleSwipe() {
-            const swipeThreshold = 50;
-            const diff = touchStartX - touchEndX;
-            
-            if (Math.abs(diff) > swipeThreshold) {
-                if (diff > 0) {
-                    // Swipe nach links - neue Aufgabe
-                    generateNewTask();
-                } else {
-                    // Swipe nach rechts - Tipp anzeigen
-                    showTip();
-                }
-            }
-        }
-
-        // PDF Export Funktionen
-        function exportToPDF() {
-            if (pdfTaskHistory.length === 0) {
-                showError('Keine Aufgaben zum Exportieren verfügbar. Generiere zuerst einige Aufgaben.');
-                return;
-            }
-
-            // Erstelle LaTeX-Inhalt
-            const latexContent = generateLaTeXContent();
-            
-            // Erstelle ein neues Fenster mit dem LaTeX-Inhalt
-            const latexWindow = window.open('', '_blank', 'width=800,height=600');
-            latexWindow.document.write('<html><head><title>Ableitungs-Trainer - LaTeX Export</title>');
-            latexWindow.document.write('<style>body { font-family: monospace; white-space: pre-wrap; padding: 20px; } textarea { width: 100%; height: 400px; font-family: monospace; } button { padding: 10px 20px; background: #667eea; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px; } button:hover { background: #5568d3; }</style>');
-            latexWindow.document.write('</head><body>');
-            latexWindow.document.write('<h2>Ableitungs-Trainer - Aufgaben und Loesungen</h2>');
-            latexWindow.document.write('<p>Kopiere den folgenden LaTeX-Code und kompiliere ihn mit einem LaTeX-Editor wie <a href="https://www.overleaf.com" target="_blank">Overleaf</a>, TeXShop oder TeXworks:</p>');
-            latexWindow.document.write('<hr><textarea style="font-family:monospace;" readonly>');
-            latexWindow.document.write(latexContent);
-            latexWindow.document.write('</textarea>');
-            latexWindow.document.write('<br><button onclick="navigator.clipboard.writeText(document.querySelector(\'textarea\').value).then(() => alert(\'LaTeX-Code in Zwischenablage kopiert!\'))">Kopieren</button>');
-            latexWindow.document.write('</body></html>');
-            latexWindow.document.close();
-        }
-
-        function generateLaTeXContent() {
-            const now = new Date();
-            const dateStr = now.toLocaleDateString('de-DE');
-            const timeStr = now.toLocaleTimeString('de-DE');
-            
-            let latex = `\\documentclass[12pt,a4paper]{article}
-\\usepackage[utf8]{inputenc}
-\\usepackage[ngerman]{babel}
-\\usepackage{amsmath}
-\\usepackage{amssymb}
-\\usepackage{graphicx}
-\\usepackage{geometry}
-\\geometry{a4paper, left=25mm, right=25mm, top=25mm, bottom=25mm}
-\\usepackage{parskip}
-\\usepackage{enumitem}
-\\usepackage{fancyhdr}
-
-\\pagestyle{fancy}
-\\fancyhf{}
-\\rhead{Ableitungs-Trainer}
-\\lhead{Generiert am: ${dateStr} ${timeStr}}
-\\rfoot{Seite \\thepage}
-
-\\title{Ableitungs-Trainer - Aufgaben und Loesungen}
-\\author{}
-\\date{}
-
-\\begin{document}
-
-\\maketitle
-
-\\section*{Aufgaben und Loesungen}
-
-`;
-            
-            // Fuege jede Aufgabe hinzu
-            pdfTaskHistory.forEach((task, index) => {
-                const difficultyName = getDifficultyName(task.difficulty);
-                latex += `\\subsection*{Aufgabe ${index + 1} - ${difficultyName}}
-
-`;
-                latex += `\\textbf{Aufgabe:} Bilde die Ableitung der folgenden Funktion:
-\\begin{equation*}
-${formatLaTeXFunction(task.function)}
-\\end{equation*}
-
-`;
-                latex += `\\textbf{Tipp:} ${task.tip.replace(/\$/g, '').replace(/\\/g, '\\\\')}
-
-`;
-                latex += `\\textbf{Loesung:}
-\\begin{align*}
-`;
-                task.steps.forEach((step, stepIndex) => {
-                    const cleanStep = step.replace(/\$/g, '').replace(/\\/g, '\\\\');
-                    latex += `${stepIndex + 1}. & ${cleanStep} \\\\
-`;
-                });
-                latex += `\\end{align*}
-
-`;
-                latex += `\\textbf{Ergebnis:}
-\\begin{equation*}
-${formatLaTeXFunction(task.derivative)}
-\\end{equation*}
-
-`;
-                latex += `\\hline
-
-`;
-            });
-            
-            latex += `
-\\end{document}
-`;
-            
-            return latex;
-        }
-
-        function getDifficultyName(difficulty) {
-            switch(difficulty) {
-                case 'easy': return 'Einfach';
-                case 'medium': return 'Mittel';
-                case 'hard': return 'Schwer';
-                case 'bwl': return 'BWL Bachelor';
-                default: return difficulty;
-            }
-        }
-
-        function formatLaTeXFunction(func) {
-            // Ersetze HTML-Entitaeten
-            return func.replace(/&amp;/g, '&')
-                       .replace(/&lt;/g, '<')
-                       .replace(/&gt;/g, '>')
-                       .replace(/\$/g, '')
-                       .replace(/\\/g, '\\\\');
-        }
-
-        async function generatePDFWithJsPDF() {
-            try {
-                // Warte auf jsPDF
-                if (typeof jspdf === 'undefined') {
-                    await new Promise(resolve => setTimeout(resolve, 1000));
-                }
-                
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF();
-                
-                const now = new Date();
-                const dateStr = now.toLocaleDateString('de-DE');
-                const timeStr = now.toLocaleTimeString('de-DE');
-                
-                // Titel
-                doc.setFontSize(20);
-                doc.setFont('helvetica', 'bold');
-                doc.text('Ableitungs-Trainer - Aufgaben und Lösungen', 105, 20, { align: 'center' });
-                doc.setFontSize(12);
-                doc.setFont('helvetica', 'normal');
-                doc.text(`Generiert am: ${dateStr} ${timeStr}`, 105, 30, { align: 'center' });
-                
-                let y = 40;
-                
-                pdfTaskHistory.forEach((task, index) => {
-                    const difficultyName = getDifficultyName(task.difficulty);
-                    
-                    // Überschrift
-                    y += 5;
-                    doc.setFontSize(14);
-                    doc.setFont('helvetica', 'bold');
-                    doc.text(`Aufgabe ${index + 1} - ${difficultyName}`, 15, y);
-                    doc.setFontSize(12);
-                    doc.setFont('helvetica', 'normal');
-                    
-                    // Funktion
-                    y += 10;
-                    doc.text('Aufgabe: Bilde die Ableitung der folgenden Funktion:', 15, y);
-                    y += 7;
-                    doc.setFont('helvetica', 'bold');
-                    doc.text(`f(x) = ${task.function.replace(/\$/g, '').replace(/\\/g, '\\')}`, 15, y);
-                    doc.setFont('helvetica', 'normal');
-                    
-                    // Tipp
-                    y += 10;
-                    doc.text('Tipp:', 15, y);
-                    y += 7;
-                    const tipText = task.tip.replace(/\$/g, '').replace(/\\/g, '\\');
-                    const tipLines = doc.splitTextToSize(tipText, 180);
-                    tipLines.forEach(line => {
-                        doc.text(line, 15, y);
-                        y += 7;
-                    });
-                    
-                    // Lösung
-                    y += 10;
-                    doc.text('Lösung:', 15, y);
-                    y += 7;
-                    task.steps.forEach((step, stepIndex) => {
-                        const cleanStep = step.replace(/\$/g, '').replace(/\\/g, '\\');
-                        const stepLines = doc.splitTextToSize(`${stepIndex + 1}. ${cleanStep}`, 180);
-                        stepLines.forEach(line => {
-                            doc.text(line, 15, y);
-                            y += 7;
-                        });
-                    });
-                    
-                    // Ergebnis
-                    y += 10;
-                    doc.text('Ergebnis:', 15, y);
-                    y += 7;
-                    doc.setFont('helvetica', 'bold');
-                    doc.text(`f'(x) = ${task.derivative.replace(/\$/g, '').replace(/\\/g, '\\')}`, 15, y);
-                    doc.setFont('helvetica', 'normal');
-                    
-                    // Linie
-                    y += 10;
-                    doc.setDrawColor(200, 200, 200);
-                    doc.setLineWidth(0.5);
-                    doc.line(15, y, 195, y);
-                    y += 5;
-                    
-                    // Neue Seite wenn nötig
-                    if (y > 270) {
-                        doc.addPage();
-                        y = 20;
-                    }
-                });
-                
-                // Speichern
-                doc.save(`ableitungs-trainer-${dateStr.replace(/\./g, '-')}.pdf`);
-                
-            } catch (e) {
-                console.error('Fehler beim PDF-Export:', e);
-                alert('Fehler beim PDF-Export. Bitte versuche es mit dem LaTeX-Export.');
-            }
-        }
-    </script>
+    <script src="js/parser.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/app.js"></script>
 </body>
 </html>
